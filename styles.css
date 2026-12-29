@@ -62,3 +62,6 @@ html:not([lang=en]) .service-text strong{font-size:21px;overflow-wrap:anywhere}
 .receipt-action{width:100%;min-height:39px}
 .receipt #request-text{margin-top:10px}
 @media(max-width:780px){.receipt-details>div{gap:8px}.receipt-details dt,.receipt-details dd{font-size:12px}.receipt-status{padding:11px 10px}.receipt-damage strong{font-size:29px}}
+
+/* Direct in-game contact and stable delivery confirmation. */
+.contact-profile{color:var(--gold);text-decoration:underline;text-underline-offset:3px}.contact-profile:hover{color:#f4d4a0}.contact-profile::after{content:" ↗";font-size:.85em}#receipt-state{scroll-margin-block:24px}

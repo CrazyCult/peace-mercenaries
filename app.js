@@ -137,7 +137,7 @@
     phase=confirmed?"sent":"unconfirmed";
     live("delivery-status",outcome,{contact});
     renderReceipt();
-    byId("receipt-state").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+    requestAnimationFrame(()=>{const banner=byId("receipt-state"),rect=banner.getBoundingClientRect();if(rect.top<24||rect.bottom>window.innerHeight-24)banner.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});});
   });
   async function copyText(text,id,field){
     try{if(!navigator.clipboard)throw new Error("No clipboard");await navigator.clipboard.writeText(text);live(id,"copied",{contact});}
