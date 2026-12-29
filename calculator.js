@@ -6,6 +6,7 @@ import {MERC_DEFAULTS,simplifyMerc} from './calculator-engine/defaults.js';
 const $=id=>document.getElementById(id);
 const fresh=()=>({...structuredClone(MERC_DEFAULTS),mode:'quote',weaponPrices:[.56,null,null,null,null]});
 let v=fresh(),latest=null,timer;
+let operators=new Map();
 const getProfile=()=>{try{return JSON.parse(localStorage.getItem('peace-calculator-profile')||'null')}catch{return null}};
 const profile=getProfile();
 if(profile&&Number.isInteger(profile.level)&&Number.isInteger(profile.strength)&&profile.level>=1&&profile.strength>=0){v.level=profile.level;v.strength=profile.strength;v.energy=energyMax(rs,v.level);}
@@ -19,11 +20,58 @@ const policy=p=>({none:'Sans boissons',stock:'Stock seul',buy:'Avec boissons'})[
 const element=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 function set(k,val,redraw=false){v[k]=val;if(k==='level'&&Number.isInteger(val)&&val>0){const max=energyMax(rs,val);v.energy=Math.min(v.energy??max,max);redraw=true;}if(redraw)render();schedule();}
 function schedule(){clearTimeout(timer);timer=setTimeout(calculate,70)}
+const memberKey=name=>String(name??'').trim().toLowerCase();
+const validLevel=value=>Number.isSafeInteger(value)&&value>=1;
+const validStrength=value=>Number.isSafeInteger(value)&&value>=0;
+function operatorNotice(message=''){
+ const status=$('operator-status');status.textContent=message;status.hidden=!message;
+}
+function clearOperator(){
+ const field=$('operator-select');if(field.value){field.value='';operatorNotice();}
+}
+function mergeOperators(manual,live){
+ const byName=new Map((Array.isArray(manual?.members)?manual.members:[]).filter(m=>memberKey(m?.name)).map(m=>[memberKey(m.name),m]));
+ const synced=(Array.isArray(live?.members)?live.members:[]).filter(m=>memberKey(m?.name)).map(m=>{
+   const key=memberKey(m.name),old=byName.get(key);byName.delete(key);
+   return old?{...old,...m,level:m.level??old.level,strength:m.strength??old.strength}:m;
+ });
+ return [...synced,...byName.values()];
+}
+async function readRoster(url){
+ const res=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(8000)});
+ if(!res.ok)throw Error('Roster unavailable');
+ const data=await res.json();if(!Array.isArray(data?.members))throw Error('Invalid roster');
+ return data;
+}
+async function loadOperators(){
+ const sync=window.PEACE_CONFIG?.syncUrl;
+ const [manual,live]=await Promise.all([readRoster('/data/records.json').catch(()=>null),sync?readRoster(sync).catch(()=>null):null]);
+ const merged=mergeOperators(manual,live);
+ operators=new Map(merged.map(m=>[memberKey(m.name),m]));
+ const field=$('operator-select');
+ const initial=element('option','Saisie manuelle');initial.value='';field.replaceChildren(initial);
+ for(const [key,m] of operators){
+   const available=validLevel(m.level)&&validStrength(m.strength);
+   const opt=element('option',m.name+(available?' — niv. '+m.level+' · Force '+m.strength:' — statistiques incomplètes'));
+   opt.value=key;field.append(opt);
+ }
+ if(!operators.size)operatorNotice('Roster indisponible. Saisie manuelle possible.');
+ else if(sync&&!live)operatorNotice('Synchronisation indisponible : données locales affichées.');
+}
+function chooseOperator(){
+ const member=operators.get($('operator-select').value);
+ if(!member){operatorNotice();return;}
+ v.level=validLevel(member.level)?member.level:null;
+ v.strength=validStrength(member.strength)?member.strength:null;
+ v.energy=v.level===null?null:energyMax(rs,v.level);
+ render();calculate();
+ operatorNotice(v.level===null||v.strength===null?'Statistiques incomplètes : complète les champs manuellement.':'Niveau et force chargés depuis le roster. Énergie maximale calculée, modifiable.');
+}
 function numField(key,label,{min=0,max,step='any',placeholder,full=false,read,write}={}){
  const l=element('label',undefined,full?'full':'');l.append(element('span',label));
  const inp=element('input');inp.type='number';inp.name=key;inp.min=String(min);if(max!=null)inp.max=String(max);inp.step=String(step);if(placeholder)inp.placeholder=placeholder;
  const value=read?read():v[key];inp.value=value??'';
- inp.addEventListener('input',()=>{const val=inp.value===''?null:inp.valueAsNumber;if(write)write(val);else if(key==='level'){v.level=val;const mx=val>0?energyMax(rs,val):0;$('energy-max').textContent=num(mx);if(v.energy>mx){v.energy=mx;const e=document.querySelector('[name="energy"]');if(e)e.value=mx;}}else v[key]=val;schedule();});
+ inp.addEventListener('input',()=>{const val=inp.value===''?null:inp.valueAsNumber;if(key==='level'||key==='strength')clearOperator();if(write)write(val);else if(key==='level'){v.level=val;const mx=val>0?energyMax(rs,val):0;$('energy-max').textContent=num(mx);if((v.energy===null&&val>0)||v.energy>mx){v.energy=mx;const e=document.querySelector('[name="energy"]');if(e)e.value=mx;}}else v[key]=val;schedule();});
  l.append(inp);return l;
 }
 function selectField(key,label,options,{read,write,redraw=true}={}){
@@ -40,17 +88,17 @@ function renderMunitions(){
  for(const k of MUN_KEYS){const row=element('tr');row.append(element('td',mun(k)));const prefix=k[0]==='w'?'weapon':'drone',slot=Number(k.slice(1))-1;for(const col of ['Prices','Stock','Client']){const key=prefix+col;const td=element('td');const inp=element('input');inp.type='number';inp.min=0;inp.step=col==='Prices'?'any':'1';inp.value=v[key][slot]??'';inp.placeholder='—';inp.setAttribute('aria-label',mun(k)+' '+{Prices:'prix',Stock:'mon stock',Client:'fourni par le client'}[col]);inp.addEventListener('input',()=>{v[key][slot]=inp.value===''?null:inp.valueAsNumber;schedule();});td.append(inp);row.append(td);}table.append(row);}mount('mun-table',table);
 }
 function render(){
- const byDuration=v.mode==='capacity'||(v.mode==='offer'&&v.offerBasis==='duration')||(v.mode==='optimize'&&['maxDamageBudget','maxDamageDuration'].includes(v.goal));
+ const byDuration=v.mode==='capacity'||(v.mode==='optimize'&&['maxDamageBudget','maxDamageDuration'].includes(v.goal));
  const primary=v.primary,slot=Number(primary.slice(1))-1,w=primary.startsWith('w'),priceKey=w?'weaponPrices':'dronePrices';
  mount('fighter',numField('level','Niveau',{min:1,step:1}),numField('strength','Force',{step:1}),numField('energy','Énergie',{max:300,step:1}));
  $('energy-max').textContent=num(v.level>0?energyMax(rs,v.level):null);
  mount('advanced-switch',checkField('advanced','Mode avancé — stocks, fournitures, coûts et optimisation',{write:x=>{v.advanced=x;if(!x&&v.mode==='optimize')v.mode='capacity';}}));
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===v.mode)));
  $('optimize-mode').hidden=!v.advanced;
- mount('mode-fields',...(v.mode==='offer'?[selectField('offerBasis','L’offre porte sur',[['target','Objectif de dégâts'],['duration','Durée']])]:v.mode==='optimize'?[selectField('goal','Objectif',[['minCost','Coût minimal pour un objectif'],['maxDamageBudget','DMG maximaux pour un budget'],['maxDamageDuration','DMG maximaux pour une durée'],['maxProfit','Bénéfice maximal']])]:[]));
+ mount('mode-fields',...(v.mode==='optimize'?[selectField('goal','Objectif',[['minCost','Coût minimal pour un objectif'],['maxDamageBudget','DMG maximaux pour un budget'],['maxDamageDuration','DMG maximaux pour une durée'],['maxProfit','Bénéfice maximal']])]:[]));
  const cf=[byDuration?numField('durationHours','Durée du contrat (h)',{min:.01,max:168}):numField('targetDamage','Objectif DMG',{min:1,step:1})];
  if(v.advanced&&!byDuration)cf.push(numField('maxDelayHours','Délai maximal (h)',{min:.01,max:168,placeholder:'24 h'}));
- if(v.mode==='offer'||(v.mode==='optimize'&&v.goal==='maxProfit'))cf.push(numField('offerGold','Offre du client (gold)'));
+ if(v.mode==='optimize'&&v.goal==='maxProfit')cf.push(numField('offerGold','Offre du client (gold)'));
  if(v.advanced)cf.push(numField('budget','Budget maximal (gold)',{placeholder:'Illimité'}));
  mount('contract-fields',...cf);
  presets('duration-presets',byDuration?'durationHours':'targetDamage',byDuration?DURATION_PRESETS.map(h=>[h,h<1?h*60+' min':h+' h']):[[500000,'500k'],[1000000,'1M'],[5000000,'5M'],[7000000,'7M']]);
@@ -99,8 +147,11 @@ function calculate(){
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>set('mode',b.dataset.mode,true)));
 $('calc-form').addEventListener('submit',e=>e.preventDefault());
-$('reset').addEventListener('click',()=>{v=fresh();render();calculate();$('profile-status').textContent='Paramètres réinitialisés.';});
+$('reset').addEventListener('click',()=>{v=fresh();$('operator-select').value='';operatorNotice();render();calculate();$('profile-status').textContent='Paramètres réinitialisés.';});
 $('save-profile').addEventListener('click',()=>{if(!Number.isInteger(v.level)||v.level<1||!Number.isInteger(v.strength)||v.strength<0){$('profile-status').textContent='Niveau ou force invalide.';return;}try{localStorage.setItem('peace-calculator-profile',JSON.stringify({level:v.level,strength:v.strength}));$('profile-status').textContent='Profil enregistré dans ce navigateur.';}catch{$('profile-status').textContent='Impossible d’enregistrer le profil.';}});
 $('copy').addEventListener('click',async()=>{if(!latest?.main)return;const r=latest,s=r.main;const txt=['PEACE — Simulation mercenaire','DMG : '+num(s.damage),'Durée : '+duration(s.minutes),'Coût : '+gold(s.costs.full),'Prix : '+$('recommended').textContent,'Bénéfice : '+$('profit').textContent,'Ressources : '+Object.entries(s.munitions).map(([k,u])=>mun(k)+' × '+num(u.units)).join(', ')+', boissons × '+num(s.drinks.own+s.drinks.bought),...(!r.feasible?['Objectif non atteint dans le délai.']:[])].join('\n');try{await navigator.clipboard.writeText(txt);$('copy-status').textContent='Résultat copié.';}catch{$('copy-status').textContent='Copie automatique indisponible.';}});
 $('print').addEventListener('click',()=>window.print());
+$('operator-select').addEventListener('change',chooseOperator);
 render();calculate();
+
+loadOperators();
