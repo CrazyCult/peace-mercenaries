@@ -89,7 +89,11 @@ window.PEACE_TRANSLATIONS = {
     "wait": "Please wait 30 seconds before submitting another request.",
     "invalidRequest": "The request could not be accepted. Check the details and try again.",
     "copied": "Copied. Send it to {contact} in Parlamentum.",
-    "clipboardUnavailable": "Clipboard unavailable. Select and copy the message manually."
+    "clipboardUnavailable": "Clipboard unavailable. Select and copy the message manually.",
+    "sentTitle": "Request sent",
+    "deliveryUnconfirmed": "Delivery not confirmed",
+    "requestSummary": "Contract summary",
+    "newRequest": "New request"
   },
   "fr": {
     "updated": "mis à jour le {date}",
@@ -180,7 +184,11 @@ window.PEACE_TRANSLATIONS = {
     "wait": "Attendez 30 secondes avant d’envoyer une autre demande.",
     "invalidRequest": "Demande refusée. Vérifiez les informations puis réessayez.",
     "copied": "Copié. Envoyez-le à {contact} dans Parlamentum.",
-    "clipboardUnavailable": "Presse-papiers indisponible. Sélectionnez et copiez le message manuellement."
+    "clipboardUnavailable": "Presse-papiers indisponible. Sélectionnez et copiez le message manuellement.",
+    "sentTitle": "Demande envoyée",
+    "deliveryUnconfirmed": "Envoi non confirmé",
+    "requestSummary": "Récapitulatif du contrat",
+    "newRequest": "Nouvelle demande"
   },
   "de": {
     "updated": "aktualisiert: {date}",
@@ -271,7 +279,11 @@ window.PEACE_TRANSLATIONS = {
     "wait": "Warte 30 Sekunden vor der nächsten Anfrage.",
     "invalidRequest": "Anfrage nicht angenommen. Prüfe die Angaben und versuche es erneut.",
     "copied": "Kopiert. Sende die Nachricht an {contact} in Parlamentum.",
-    "clipboardUnavailable": "Zwischenablage nicht verfügbar. Nachricht manuell markieren und kopieren."
+    "clipboardUnavailable": "Zwischenablage nicht verfügbar. Nachricht manuell markieren und kopieren.",
+    "sentTitle": "Anfrage gesendet",
+    "deliveryUnconfirmed": "Versand nicht bestätigt",
+    "requestSummary": "Auftragsübersicht",
+    "newRequest": "Neue Anfrage"
   },
   "es": {
     "updated": "actualizado: {date}",
@@ -362,7 +374,11 @@ window.PEACE_TRANSLATIONS = {
     "wait": "Espera 30 segundos antes de enviar otra solicitud.",
     "invalidRequest": "Solicitud no aceptada. Revisa los datos e inténtalo de nuevo.",
     "copied": "Copiado. Envíalo a {contact} en Parlamentum.",
-    "clipboardUnavailable": "Portapapeles no disponible. Selecciona y copia el mensaje manualmente."
+    "clipboardUnavailable": "Portapapeles no disponible. Selecciona y copia el mensaje manualmente.",
+    "sentTitle": "Solicitud enviada",
+    "deliveryUnconfirmed": "Envío no confirmado",
+    "requestSummary": "Resumen del contrato",
+    "newRequest": "Nueva solicitud"
   },
   "pt": {
     "updated": "atualizado: {date}",
@@ -453,7 +469,11 @@ window.PEACE_TRANSLATIONS = {
     "wait": "Aguarde 30 segundos antes de enviar outro pedido.",
     "invalidRequest": "Pedido não aceito. Confira os dados e tente novamente.",
     "copied": "Copiado. Envie a {contact} em Parlamentum.",
-    "clipboardUnavailable": "Área de transferência indisponível. Selecione e copie a mensagem manualmente."
+    "clipboardUnavailable": "Área de transferência indisponível. Selecione e copie a mensagem manualmente.",
+    "sentTitle": "Solicitação enviada",
+    "deliveryUnconfirmed": "Envio não confirmado",
+    "requestSummary": "Resumo do contrato",
+    "newRequest": "Nova solicitação"
   },
   "tr": {
     "updated": "güncellendi: {date}",
@@ -544,7 +564,11 @@ window.PEACE_TRANSLATIONS = {
     "wait": "Yeni talep göndermeden önce 30 saniye bekleyin.",
     "invalidRequest": "Talep kabul edilmedi. Bilgileri kontrol edip tekrar deneyin.",
     "copied": "Kopyalandı. Parlamentum'da {contact} kişisine gönderin.",
-    "clipboardUnavailable": "Pano kullanılamıyor. Mesajı seçip elle kopyalayın."
+    "clipboardUnavailable": "Pano kullanılamıyor. Mesajı seçip elle kopyalayın.",
+    "sentTitle": "Talep gönderildi",
+    "deliveryUnconfirmed": "Gönderim onaylanmadı",
+    "requestSummary": "Sözleşme özeti",
+    "newRequest": "Yeni talep"
   },
   "it": {
     "updated": "aggiornato: {date}",
@@ -635,7 +659,11 @@ window.PEACE_TRANSLATIONS = {
     "wait": "Attendi 30 secondi prima di inviare un’altra richiesta.",
     "invalidRequest": "Richiesta non accettata. Controlla i dati e riprova.",
     "copied": "Copiato. Invialo a {contact} in Parlamentum.",
-    "clipboardUnavailable": "Appunti non disponibili. Seleziona e copia il messaggio manualmente."
+    "clipboardUnavailable": "Appunti non disponibili. Seleziona e copia il messaggio manualmente.",
+    "sentTitle": "Richiesta inviata",
+    "deliveryUnconfirmed": "Invio non confermato",
+    "requestSummary": "Riepilogo del contratto",
+    "newRequest": "Nuova richiesta"
   },
   "ru": {
     "updated": "обновлено: {date}",
@@ -726,7 +754,11 @@ window.PEACE_TRANSLATIONS = {
     "wait": "Подождите 30 секунд перед отправкой нового запроса.",
     "invalidRequest": "Запрос не принят. Проверьте данные и повторите попытку.",
     "copied": "Скопировано. Отправьте {contact} в Parlamentum.",
-    "clipboardUnavailable": "Буфер обмена недоступен. Выделите и скопируйте сообщение вручную."
+    "clipboardUnavailable": "Буфер обмена недоступен. Выделите и скопируйте сообщение вручную.",
+    "sentTitle": "Запрос отправлен",
+    "deliveryUnconfirmed": "Доставка не подтверждена",
+    "requestSummary": "Сведения о контракте",
+    "newRequest": "Новый запрос"
   },
   "id": {
     "updated": "diperbarui: {date}",
@@ -817,7 +849,11 @@ window.PEACE_TRANSLATIONS = {
     "wait": "Tunggu 30 detik sebelum mengirim permintaan lain.",
     "invalidRequest": "Permintaan tidak diterima. Periksa detail dan coba lagi.",
     "copied": "Disalin. Kirim ke {contact} di Parlamentum.",
-    "clipboardUnavailable": "Papan klip tidak tersedia. Pilih dan salin pesan secara manual."
+    "clipboardUnavailable": "Papan klip tidak tersedia. Pilih dan salin pesan secara manual.",
+    "sentTitle": "Permintaan terkirim",
+    "deliveryUnconfirmed": "Pengiriman belum terkonfirmasi",
+    "requestSummary": "Ringkasan kontrak",
+    "newRequest": "Permintaan baru"
   },
   "zh-Hant": {
     "updated": "更新於 {date}",
@@ -908,7 +944,11 @@ window.PEACE_TRANSLATIONS = {
     "wait": "請等待 30 秒再提出新申請。",
     "invalidRequest": "申請未受理。請檢查資料後重試。",
     "copied": "已複製。請在 Parlamentum 內傳送給 {contact}。",
-    "clipboardUnavailable": "無法使用剪貼簿。請手動選取並複製訊息。"
+    "clipboardUnavailable": "無法使用剪貼簿。請手動選取並複製訊息。",
+    "sentTitle": "申請已送出",
+    "deliveryUnconfirmed": "尚未確認送達",
+    "requestSummary": "合約摘要",
+    "newRequest": "新申請"
   },
   "th": {
     "updated": "อัปเดต: {date}",
@@ -999,7 +1039,11 @@ window.PEACE_TRANSLATIONS = {
     "wait": "โปรดรอ 30 วินาทีก่อนส่งคำขอใหม่",
     "invalidRequest": "ไม่สามารถรับคำขอได้ ตรวจสอบรายละเอียดและลองอีกครั้ง",
     "copied": "คัดลอกแล้ว ส่งให้ {contact} ใน Parlamentum",
-    "clipboardUnavailable": "ไม่สามารถใช้คลิปบอร์ดได้ เลือกและคัดลอกข้อความด้วยตนเอง"
+    "clipboardUnavailable": "ไม่สามารถใช้คลิปบอร์ดได้ เลือกและคัดลอกข้อความด้วยตนเอง",
+    "sentTitle": "ส่งคำขอแล้ว",
+    "deliveryUnconfirmed": "ยังไม่ยืนยันการส่ง",
+    "requestSummary": "สรุปสัญญา",
+    "newRequest": "คำขอใหม่"
   },
   "ko": {
     "updated": "업데이트: {date}",
@@ -1090,6 +1134,10 @@ window.PEACE_TRANSLATIONS = {
     "wait": "다른 요청을 보내기 전에 30초 기다려 주세요.",
     "invalidRequest": "요청이 수락되지 않았습니다. 정보를 확인하고 다시 시도하세요.",
     "copied": "복사되었습니다. Parlamentum에서 {contact}에게 보내세요.",
-    "clipboardUnavailable": "클립보드를 사용할 수 없습니다. 메시지를 직접 선택하여 복사하세요."
+    "clipboardUnavailable": "클립보드를 사용할 수 없습니다. 메시지를 직접 선택하여 복사하세요.",
+    "sentTitle": "요청 전송 완료",
+    "deliveryUnconfirmed": "전송이 확인되지 않음",
+    "requestSummary": "계약 요약",
+    "newRequest": "새 요청"
   }
 };

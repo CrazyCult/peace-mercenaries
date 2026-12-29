@@ -84,14 +84,30 @@
           </div></fieldset>
           <div class="fields"><label><span data-i18n="notes">Notes</span><small data-i18n="optional">(optional)</small><textarea name="notes" rows="2" maxlength="500" placeholder="Timing, supplies, other details…" data-i18n-placeholder="notesPlaceholder"></textarea></label></div>
           <div hidden aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
-          <button type="submit" class="btn btn-large" id="send-request"><span data-i18n="request">Request a contract</span> <span aria-hidden="true">↗</span></button>
+          <button type="submit" class="btn btn-large" id="send-request"><span id="submit-label">Request a contract</span> <span id="submit-arrow" aria-hidden="true">↗</span></button>
           <p id="form-error" class="status form-error" role="alert" hidden></p>
         </form>
         <aside class="contract-side" aria-label="Price and contact" data-i18n-aria="price">
-          <div class="quote"><span data-i18n="price">Estimated price</span><strong id="summary-price">On request</strong><p id="summary-note">Final price and availability must be confirmed by PEACE.</p></div>
+          <div class="quote" id="quote-preview"><span data-i18n="price">Estimated price</span><strong id="summary-price">On request</strong><p id="summary-note">Final price and availability must be confirmed by PEACE.</p></div>
+          <div id="prepared-request" class="prepared receipt" hidden>
+            <div class="receipt-status" id="receipt-state" data-status="sending" role="status" aria-live="polite" aria-atomic="true">
+              <span class="receipt-status-icon" id="receipt-icon" aria-hidden="true">…</span>
+              <div><h3 id="receipt-title">Sending request…</h3><p id="delivery-status"></p></div>
+            </div>
+            <div class="receipt-body">
+              <h3 class="receipt-heading" data-i18n="requestSummary">Contract summary</h3>
+              <div class="receipt-damage"><span data-i18n="damage">Requested damage</span><div><strong id="receipt-damage"></strong><small>DMG</small></div></div>
+              <dl id="receipt-details" class="receipt-details"></dl>
+            </div>
+            <button type="button" id="new-request" class="btn btn-outline receipt-action" data-i18n="newRequest" hidden>New request</button>
+            <div id="receipt-fallback" hidden>
+              <button type="button" id="copy-request" class="btn btn-outline receipt-action" data-i18n="copyMessage">Copy message</button>
+              <p id="copy-status" class="status" role="status" aria-live="polite"></p>
+              <textarea id="request-text" readonly rows="7" aria-label="Prepared contract message" data-i18n-aria="preparedMessage" hidden></textarea>
+            </div>
+          </div>
           <div class="contact-box"><span data-i18n="contact">In-game contact</span><strong data-contact>Erylios</strong><a id="discord-link" class="service-link" hidden href="#" rel="noopener noreferrer" target="_blank">Discord ↗</a></div>
           <p class="terms" data-i18n="terms">All contracts are agreed in-game. Payment is not collected on this site.</p>
-          <div id="prepared-request" class="prepared" hidden><h3 data-i18n="contractRequest">Contract request</h3><p id="delivery-status" class="status" role="status" aria-live="polite"></p><textarea id="request-text" readonly rows="7" aria-label="Prepared contract message" data-i18n-aria="preparedMessage"></textarea><button type="button" id="copy-request" class="btn btn-outline" data-i18n="copyMessage">Copy message</button><p id="copy-status" class="status" role="status" aria-live="polite"></p></div>
         </aside>
       </div>
     </section>

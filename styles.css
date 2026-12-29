@@ -33,3 +33,32 @@ html:not([lang=en]) .service-text strong{font-size:21px;overflow-wrap:anywhere}
 
 /* Improve readability of the damage amount and slider endpoints. */
 .damage-field{gap:9px}.damage-field .number-unit{max-width:184px;gap:7px}.damage-field .number-unit input{font-size:15px;font-weight:600;min-height:40px;color:var(--ivory)}.damage-field .number-unit span{flex:none;font:600 12px/1 var(--mono);letter-spacing:.035em;color:var(--gold);border:1px solid #6b5c40;background:#2c3024;padding:6px 7px;border-radius:2px}.damage-field input[type=range]{height:21px}.damage-field .range-labels{font:600 14px/1.2 var(--mono);color:var(--gold);letter-spacing:.025em}.damage-field .range-labels span{display:inline-block;min-width:28px}.damage-field .range-labels span:last-child{text-align:right}@media(max-width:365px){.damage-field .number-unit{max-width:158px}}
+
+/* Contract receipt: replace the quote preview with a clear, compact submission result. */
+.contract-side{min-width:0}
+.prepared.receipt{margin:0;border:0;padding:0;min-width:0}
+.receipt-status{display:flex;align-items:flex-start;gap:11px;background:#1b251c;border:1px solid #788361;border-left:3px solid var(--gold);padding:14px 12px}
+.receipt-status[data-status="sent"]{background:#203426;border-color:#608d67;border-left-color:#a1d0a0}
+.receipt-status[data-status="unconfirmed"]{background:#332b1e;border-color:#876a42;border-left-color:#e0ad63}
+.receipt-status-icon{display:grid;place-items:center;width:26px;height:26px;flex:none;border:1px solid currentColor;border-radius:50%;font-size:18px;font-weight:700;color:var(--gold);line-height:1}
+.receipt-status[data-status="sent"] .receipt-status-icon{color:#b4e3ac}
+.receipt-status h3{font:800 24px/1.06 var(--display);color:var(--ivory);overflow-wrap:anywhere}
+.receipt-status[data-status="sent"] h3{color:#b4e3ac}
+.receipt-status p{margin:6px 0 0;color:#d8ddcf;font-size:12px;line-height:1.45}
+.receipt-body{margin-top:16px;min-width:0}
+.receipt-heading{font-size:22px;margin-bottom:9px}
+.receipt-damage{background:#1a231b;border:1px solid var(--line);padding:11px 13px}
+.receipt-damage>span{font:500 10px/1.4 var(--mono);color:var(--muted);text-transform:uppercase}
+.receipt-damage>div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.receipt-damage strong{font:700 32px/1.18 var(--display);color:var(--gold);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.receipt-damage small{font:500 11px var(--mono);color:var(--gold)}
+.receipt-details{margin:10px 0 14px;display:grid;gap:0;min-width:0}
+.receipt-details>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.receipt-details dt{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.receipt-details dd{margin:0;text-align:right;font-size:13px;font-weight:600;color:var(--ivory);overflow-wrap:anywhere}
+.receipt-details .receipt-link{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.receipt-details .receipt-wide{grid-template-columns:1fr;gap:5px}
+.receipt-details .receipt-wide dd{text-align:left;font-weight:400;white-space:pre-wrap}
+.receipt-action{width:100%;min-height:39px}
+.receipt #request-text{margin-top:10px}
+@media(max-width:780px){.receipt-details>div{gap:8px}.receipt-details dt,.receipt-details dd{font-size:12px}.receipt-status{padding:11px 10px}.receipt-damage strong{font-size:29px}}
