@@ -1,15 +1,16 @@
 import {mercenary,MUN_KEYS,DURATION_PRESETS,MARGIN_PRESETS,weaponCraftCost} from './calculator-engine/lib/formulas/mercenary.js';
-import {energyMax} from './calculator-engine/lib/formulas/progression.js';
+import {energyMax,xpThreshold} from './calculator-engine/lib/formulas/progression.js';
+import {projectXp,validStartingXp} from './calculator-engine/lib/formulas/xp-projection.js';
 import {U29_2026_12_28 as rs} from './calculator-engine/lib/rules/u29-2026-12-28.js';
 import {MERC_DEFAULTS,simplifyMerc} from './calculator-engine/defaults.js';
 
 const $=id=>document.getElementById(id);
-const fresh=()=>({...structuredClone(MERC_DEFAULTS),mode:'quote',weaponPrices:[.56,null,null,null,null]});
-let v=fresh(),latest=null,timer;
+const fresh=()=>({...structuredClone(MERC_DEFAULTS),mode:'quote',totalXp:null,weaponPrices:[.56,null,null,null,null]});
+let v=fresh(),latest=null,timer,latestXp=null;
 let operators=new Map();
 const getProfile=()=>{try{return JSON.parse(localStorage.getItem('peace-calculator-profile')||'null')}catch{return null}};
 const profile=getProfile();
-if(profile&&Number.isInteger(profile.level)&&Number.isInteger(profile.strength)&&profile.level>=1&&profile.strength>=0){v.level=profile.level;v.strength=profile.strength;v.energy=energyMax(rs,v.level);}
+if(profile&&Number.isInteger(profile.level)&&Number.isInteger(profile.strength)&&profile.level>=1&&profile.strength>=0){v.level=profile.level;v.strength=profile.strength;v.energy=energyMax(rs,v.level);if(validStartingXp(rs,v.level,profile.totalXp))v.totalXp=profile.totalXp;}
 const nf=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
 const gf=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2,minimumFractionDigits:2});
 const num=x=>x==null||!Number.isFinite(x)?'—':nf.format(x);
@@ -23,6 +24,7 @@ function schedule(){clearTimeout(timer);timer=setTimeout(calculate,70)}
 const memberKey=name=>String(name??'').trim().toLowerCase();
 const validLevel=value=>Number.isSafeInteger(value)&&value>=1;
 const validStrength=value=>Number.isSafeInteger(value)&&value>=0;
+const xpValue=value=>Number.isSafeInteger(value)&&value>=0?value:null;
 function operatorNotice(message=''){
  const status=$('operator-status');status.textContent=message;status.hidden=!message;
 }
@@ -33,7 +35,7 @@ function mergeOperators(manual,live){
  const byName=new Map((Array.isArray(manual?.members)?manual.members:[]).filter(m=>memberKey(m?.name)).map(m=>[memberKey(m.name),m]));
  const synced=(Array.isArray(live?.members)?live.members:[]).filter(m=>memberKey(m?.name)).map(m=>{
    const key=memberKey(m.name),old=byName.get(key);byName.delete(key);
-   return old?{...old,...m,level:m.level??old.level,strength:m.strength??old.strength}:m;
+   return old?{...old,...m,level:m.level??old.level,strength:m.strength??old.strength,xp:m.xp??null}:m;
  });
  return [...synced,...byName.values()];
 }
@@ -64,14 +66,16 @@ function chooseOperator(){
  v.level=validLevel(member.level)?member.level:null;
  v.strength=validStrength(member.strength)?member.strength:null;
  v.energy=v.level===null?null:energyMax(rs,v.level);
+ const syncedXp=xpValue(member.xp);
+ v.totalXp=validStartingXp(rs,v.level,syncedXp)?syncedXp:null;
  render();calculate();
- operatorNotice(v.level===null||v.strength===null?'Statistiques incomplètes : complète les champs manuellement.':'Niveau et force chargés depuis le roster. Énergie maximale calculée, modifiable.');
+ operatorNotice(v.level===null||v.strength===null?'Statistiques incomplètes : complète les champs manuellement.':v.totalXp!==null?'Niveau, force et XP chargés depuis le roster synchronisé.':syncedXp!==null?'XP synchronisée incompatible avec le niveau : vérifie et saisis l’XP cumulée.':'Niveau et force chargés. XP actuelle non transmise par la synchronisation : saisie manuelle possible.');
 }
 function numField(key,label,{min=0,max,step='any',placeholder,full=false,read,write}={}){
  const l=element('label',undefined,full?'full':'');l.append(element('span',label));
  const inp=element('input');inp.type='number';inp.name=key;inp.min=String(min);if(max!=null)inp.max=String(max);inp.step=String(step);if(placeholder)inp.placeholder=placeholder;
  const value=read?read():v[key];inp.value=value??'';
- inp.addEventListener('input',()=>{const val=inp.value===''?null:inp.valueAsNumber;if(key==='level'||key==='strength')clearOperator();if(write)write(val);else if(key==='level'){v.level=val;const mx=val>0?energyMax(rs,val):0;$('energy-max').textContent=num(mx);if((v.energy===null&&val>0)||v.energy>mx){v.energy=mx;const e=document.querySelector('[name="energy"]');if(e)e.value=mx;}}else v[key]=val;schedule();});
+ inp.addEventListener('input',()=>{const val=inp.value===''?null:inp.valueAsNumber;if(key==='level'||key==='strength')clearOperator();if(write)write(val);else if(key==='level'){v.level=val;v.totalXp=null;const xp=document.querySelector('[name="totalXp"]');if(xp)xp.value='';const mx=val>0?energyMax(rs,val):0;$('energy-max').textContent=num(mx);if((v.energy===null&&val>0)||v.energy>mx){v.energy=mx;const e=document.querySelector('[name="energy"]');if(e)e.value=mx;}}else v[key]=val;schedule();});
  l.append(inp);return l;
 }
 function selectField(key,label,options,{read,write,redraw=true}={}){
@@ -92,6 +96,7 @@ function render(){
  const primary=v.primary,slot=Number(primary.slice(1))-1,w=primary.startsWith('w'),priceKey=w?'weaponPrices':'dronePrices';
  mount('fighter',numField('level','Niveau',{min:1,step:1}),numField('strength','Force',{step:1}),numField('energy','Énergie',{max:300,step:1}));
  $('energy-max').textContent=num(v.level>0?energyMax(rs,v.level):null);
+ mount('xp-field',numField('totalXp','XP cumulée actuelle',{step:1,placeholder:'Inconnue',write:x=>{v.totalXp=x;}}));
  mount('advanced-switch',checkField('advanced','Mode avancé — stocks, fournitures, coûts et optimisation',{write:x=>{v.advanced=x;if(!x&&v.mode==='optimize')v.mode='capacity';}}));
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===v.mode)));
  $('optimize-mode').hidden=!v.advanced;
@@ -117,9 +122,27 @@ function render(){
  if(v.advanced){mount('energy-fields',selectField('consumables','Consommables',[['none','Aucun achat'],['stock','Stock uniquement'],['buy','Achats autorisés']]),numField('checkInMinutes','Intervalle de connexion (min)',{min:1,max:1440,step:1}),numField('regenBonus','Bonus régional (%)',{max:200}),numField('hospitalLevel','Hôpital de campagne',{step:1}),numField('startUtcHour','Heure de début UTC',{max:23.99,placeholder:'Inconnue'}),selectField('foodTier','Nourriture',tierOptions),numField('foodPrice','Prix nourriture (G)'),numField('foodStock','Mon stock nourriture',{step:1}),numField('foodClient','Nourriture client',{step:1}),numField('foodEatenToday','Nourriture déjà consommée',{max:20,step:1}),numField('drinkStock','Mon stock boissons',{step:1}),checkField('premium','Premium'),checkField('conservatism','Conservatisme'));mount('cost-fields',numField('travelCost','Déplacement (G)'),numField('otherCost','Autres dépenses (G)'),checkField('opportunity','Inclure le coût d’opportunité'),numField('workGoldPerEnergy','Revenu du travail par énergie (G)'));}
 }
 function row(label,value){return [element('span',label),element('strong',value)];}
+function showXp(s){
+ const p=projectXp(rs,v.level,v.totalXp,s.xp);
+ latestXp=p;$('xp-projection').hidden=!p;if(!p)return;
+ const levels=(lo,hi)=>lo===hi?num(lo):num(lo)+'–'+num(hi);
+ $('xp-gain').textContent='+'+num(p.gain);
+ $('xp-level-final').textContent=num(p.level)+' → '+levels(p.minLevel,p.maxLevel)+(p.limited?'+':'');
+ const minGain=p.minLevel-p.level,maxGain=p.maxLevel-p.level;
+ $('xp-level-gain').textContent='+'+levels(minGain,maxGain)+(p.limited?'+':'')+' niveau'+(maxGain===1?'':'x');
+ $('xp-detail').replaceChildren(
+   ...row('XP actuelle',p.exact?num(p.low):levels(p.low,p.high)),
+   ...row('XP après contrat',p.exact?num(p.endLow):levels(p.endLow,p.endHigh)),
+   ...(p.remaining===null?[]:row('XP avant niveau '+p.next,num(p.remaining)))
+ );
+ $('xp-progress').hidden=p.nextProgress===null;
+ if(p.nextProgress!==null){$('xp-progress-bar').value=p.nextProgress;$('xp-progress-label').textContent='Progression vers le niveau '+p.next+' : '+gf.format(p.nextProgress)+' %';}
+ const min=xpThreshold(rs,p.level),max=xpThreshold(rs,p.level+1)-1;
+ $('xp-projection-note').textContent=(p.invalid?'XP actuelle incompatible avec le niveau : '+num(min)+' à '+num(max)+' XP attendues. Fourchette affichée.':!p.exact?'XP actuelle inconnue : estimation entre le début et la fin du niveau actuel. Renseigne ton XP cumulée pour obtenir le niveau exact.':'Projection à partir de l’XP cumulée saisie ou synchronisée. Les autres gains d’XP ne sont pas inclus.')+(p.limited?' Calcul limité au niveau 1000.':'');
+}
 function calculate(){
  let a;try{a=mercenary(rs,v.advanced?v:simplifyMerc(v));}catch(e){console.error(e);a={ok:false,errors:[{message:'Calcul indisponible : vérifie les paramètres.'}]};}
- latest=null;const warning=$('calc-warning');warning.hidden=true;warning.textContent='';
+ latest=null;latestXp=null;$('xp-projection').hidden=true;const warning=$('calc-warning');warning.hidden=true;warning.textContent='';
  for(const id of ['recommended','cost','profit','per-million','dmg','time','breakeven'])$(id).textContent='—';
  $('quote-detail').textContent='';$('real-margin').textContent='';$('profit').className='';$('resource-summary').replaceChildren();$('strategy-table').replaceChildren();$('assumptions').replaceChildren();$('craft-summary').textContent='';$('copy').disabled=true;
  if(!a.ok){warning.hidden=false;warning.textContent=a.errors.map(e=>e.message).join(' · ');return;}
@@ -139,8 +162,8 @@ function calculate(){
  else if(a.value.warnings.length){warning.hidden=false;warning.textContent=a.value.warnings.join(' · ');}
  const res=element('div',undefined,'calc-resource');
  for(const [k,u] of Object.entries(s.munitions)){res.append(...row(mun(k),num(u.units)));if(v.advanced)res.append(...row('↳ client / stock / achats',[u.client,u.own,u.bought].map(num).join(' / ')));}
- res.append(...row('Boissons',num(s.drinks.own+s.drinks.bought)),...row('Nourriture',num(s.food.client+s.food.own+s.food.bought)),...row('Frappes',num(s.strikes)),...row('Énergie consommée',num(s.energySpent)),...row('XP',num(s.xp)),...row('Coût munitions',gold(s.costs.munitionsEcon)),...row('Coût boissons',gold(s.costs.drinksEcon)),...row('Coût nourriture',gold(s.costs.foodEcon)),...row('Décaissement réel',gold(s.costs.cash)));
- mount('resource-summary',res);
+ res.append(...row('Boissons',num(s.drinks.own+s.drinks.bought)),...row('Nourriture',num(s.food.client+s.food.own+s.food.bought)),...row('Frappes',num(s.strikes)),...row('Énergie consommée',num(s.energySpent)),...row('XP gagnée','+'+num(s.xp)),...row('Coût munitions',gold(s.costs.munitionsEcon)),...row('Coût boissons',gold(s.costs.drinksEcon)),...row('Coût nourriture',gold(s.costs.foodEcon)),...row('Décaissement réel',gold(s.costs.cash)));
+ mount('resource-summary',res);showXp(s);
  if(r.craft){const c=r.craft;$('craft-summary').textContent='À fabriquer : '+num(c.units)+' armes T'+c.tier+' · '+num(c.iron)+' fer · '+gf.format(c.unitCost)+' G / arme.';}
  const table=element('table',undefined,'calc-table'),head=element('tr');['Stratégie','DMG','Durée','Coût'].forEach(t=>head.append(element('th',t)));table.append(head);for(const st of r.strategies){const tr=element('tr',undefined,st===s?'selected':'');const label=mun(st.loadout.primary)+' · '+policy(st.policy)+(st.justEnough?' (minimum)':'')+(st===s?' ✓':'');[label,num(st.damage),duration(st.minutes),gold(st.costs.full)].forEach(t=>tr.append(element('td',t)));table.append(tr);}mount('strategy-table',table);
  mount('assumptions',...[...a.value.assumptions,...a.value.warnings].map(t=>element('li',t)));$('copy').disabled=false;
@@ -148,8 +171,8 @@ function calculate(){
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>set('mode',b.dataset.mode,true)));
 $('calc-form').addEventListener('submit',e=>e.preventDefault());
 $('reset').addEventListener('click',()=>{v=fresh();$('operator-select').value='';operatorNotice();render();calculate();$('profile-status').textContent='Paramètres réinitialisés.';});
-$('save-profile').addEventListener('click',()=>{if(!Number.isInteger(v.level)||v.level<1||!Number.isInteger(v.strength)||v.strength<0){$('profile-status').textContent='Niveau ou force invalide.';return;}try{localStorage.setItem('peace-calculator-profile',JSON.stringify({level:v.level,strength:v.strength}));$('profile-status').textContent='Profil enregistré dans ce navigateur.';}catch{$('profile-status').textContent='Impossible d’enregistrer le profil.';}});
-$('copy').addEventListener('click',async()=>{if(!latest?.main)return;const r=latest,s=r.main;const txt=['PEACE — Simulation mercenaire','DMG : '+num(s.damage),'Durée : '+duration(s.minutes),'Coût : '+gold(s.costs.full),'Prix : '+$('recommended').textContent,'Bénéfice : '+$('profit').textContent,'Ressources : '+Object.entries(s.munitions).map(([k,u])=>mun(k)+' × '+num(u.units)).join(', ')+', boissons × '+num(s.drinks.own+s.drinks.bought),...(!r.feasible?['Objectif non atteint dans le délai.']:[])].join('\n');try{await navigator.clipboard.writeText(txt);$('copy-status').textContent='Résultat copié.';}catch{$('copy-status').textContent='Copie automatique indisponible.';}});
+$('save-profile').addEventListener('click',()=>{if(!Number.isInteger(v.level)||v.level<1||!Number.isInteger(v.strength)||v.strength<0){$('profile-status').textContent='Niveau ou force invalide.';return;}try{localStorage.setItem('peace-calculator-profile',JSON.stringify({level:v.level,strength:v.strength,totalXp:validStartingXp(rs,v.level,v.totalXp)?v.totalXp:null}));$('profile-status').textContent='Profil enregistré dans ce navigateur.';}catch{$('profile-status').textContent='Impossible d’enregistrer le profil.';}});
+$('copy').addEventListener('click',async()=>{if(!latest?.main)return;const r=latest,s=r.main;const txt=['PEACE — Simulation mercenaire','DMG : '+num(s.damage),'Durée : '+duration(s.minutes),'Coût : '+gold(s.costs.full),'Prix : '+$('recommended').textContent,'Bénéfice : '+$('profit').textContent,'XP gagnée : +'+num(s.xp),...(latestXp?['Niveau après contrat : '+$('xp-level-final').textContent,'XP après contrat : '+(latestXp.exact?num(latestXp.endLow):num(latestXp.endLow)+'–'+num(latestXp.endHigh)),...(!latestXp.exact?['XP actuelle inconnue ou incompatible : projection en fourchette.']:[])]:[]),'Ressources : '+Object.entries(s.munitions).map(([k,u])=>mun(k)+' × '+num(u.units)).join(', ')+', boissons × '+num(s.drinks.own+s.drinks.bought),...(!r.feasible?['Objectif non atteint dans le délai.']:[])].join('\n');try{await navigator.clipboard.writeText(txt);$('copy-status').textContent='Résultat copié.';}catch{$('copy-status').textContent='Copie automatique indisponible.';}});
 $('print').addEventListener('click',()=>window.print());
 $('operator-select').addEventListener('change',chooseOperator);
 render();calculate();

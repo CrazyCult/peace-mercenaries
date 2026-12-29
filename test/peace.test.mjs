@@ -60,3 +60,15 @@ test('lecture publique, écriture avec le code', async () => {
   assert.equal((await call('POST', { 'x-peace-key': 'k' }, add)).body.members.length, 1);
   globalThis.fetch = old;
 });
+
+ test('XP cumulée synchronisée sans inventer de valeur', async () => {
+  const f = fakeRedis();
+  await applyPeace(conf, { action: 'add', member: { id: 'p1', name: 'Un' } }, f, 1);
+  const sync = x => applyPeace(conf, { action: 'sync', members: [{ id: 'p1', name: 'Un', level: 52, strength: 141, ...x }], battles: [] }, f, 2);
+  assert.equal((await readPeace(conf, false, f)).members[0].xp, null);
+  await sync({ xp: 123456 }); assert.equal((await readPeace(conf, false, f)).members[0].xp, 123456);
+  await applyPeace(conf, { action: 'add', member: { id: 'p1', name: 'Un', role: 'Chef' } }, f, 3);
+  assert.equal((await readPeace(conf, false, f)).members[0].xp, 123456);
+  await sync({}); assert.equal((await readPeace(conf, false, f)).members[0].xp, null);
+  await sync({ xp: -1 }); assert.equal((await readPeace(conf, false, f)).members[0].xp, null);
+});

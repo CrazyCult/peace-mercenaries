@@ -46,7 +46,7 @@ export const parseHash = (arr) => { const o = {}; for (let i = 0; i + 1 < (arr?.
 
 export function cleanMember(m) {
   if (!m || !ID.test(String(m.id ?? '')) || !str(m.name)) throw bad('mercenaire invalide');
-  return { id: m.id, name: str(m.name), level: num(m.level), strength: num(m.strength), careerDamage: num(m.careerDamage), profileUrl: `https://parlamentum.org/profile/${m.id}` };
+  return { id: m.id, name: str(m.name), level: num(m.level), strength: num(m.strength), careerDamage: num(m.careerDamage), xp: num(m.xp ?? m.totalXp), profileUrl: `https://parlamentum.org/profile/${m.id}` };
 }
 
 export function cleanBattle(b) {
@@ -82,7 +82,7 @@ export async function applyPeace(conf, body, fetchImpl, now = Date.now()) {
     case 'add': {
       const m = cleanMember(body.member), old = roster.get(m.id);
       if (!old && roster.size >= MAX_MEMBERS) throw bad('roster plein');
-      const stats = Object.fromEntries(['level', 'strength', 'careerDamage'].map((k) => [k, m[k] ?? old?.[k] ?? null]));
+      const stats = Object.fromEntries(['level', 'strength', 'careerDamage', 'xp'].map((k) => [k, m[k] ?? old?.[k] ?? null]));
       set(MEMBERS, { ...m, ...stats, role: str(body.member.role) || old?.role || '', addedAt: old?.addedAt ?? now });
       break;
     }
