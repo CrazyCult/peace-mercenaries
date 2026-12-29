@@ -22,7 +22,8 @@
     <div class="wrap nav-inner">
       <a class="brand" href="#home" aria-label="PEACE home" data-i18n-aria="home"><img src="assets/peace-logo.webp" alt="" width="48" height="48"><span>PEACE<span class="gold">.</span><small>Paid Experts At Creating Emergencies</small></span></a>
       <div class="language-control">
-        <span aria-hidden="true" class="language-icon">🌐</span>
+        <button type="button" id="language-trigger" class="language-trigger" aria-label="Language: English" aria-expanded="false" aria-controls="language-menu" hidden><svg class="language-flag" viewBox="0 0 30 20" aria-hidden="true"><use id="language-flag-use" href="/assets/language-flags.svg#gb"></use></svg><span id="language-code">EN</span><span class="language-chevron" aria-hidden="true"></span></button>
+        <div id="language-menu" class="language-menu" role="group" aria-label="Language" data-i18n-aria="language" hidden></div>
         <select id="language-select" aria-label="Language" data-i18n-aria="language">
           <option value="en" lang="en">English</option>
           <option value="fr" lang="fr">Français</option>
