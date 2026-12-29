@@ -5,5 +5,5 @@ window.PEACE_CONFIG = {
   // Public statistics sent by the "Peace" tab of Parlamentum Brain. Empty = data/records.json only.
   syncUrl: "/api/peace",
   // Agreed gold rates per 10,000 damage. null = price on request.
-  damageRates: { land: null, naval: null, security: null }
+  damageRates: { land: null, naval: null }
 };

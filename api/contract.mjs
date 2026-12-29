@@ -1,5 +1,5 @@
 // Vercel Function. DISCORD_WEBHOOK_URL is a server-side environment secret.
-const services = {land:"Battle support",naval:"Naval support",security:"Security"};
+const services = {land:"Battle support",naval:"Naval support",rebellion:"Rebellion services"};
 const sides = new Set(["Attacker","Defender"]);
 const payments = new Set(["Gold","Equipment supplied","Gold + equipment"]);
 const recent = new Map();
@@ -35,12 +35,17 @@ export default {
     if(!data||typeof data!=="object"||Array.isArray(data)||data.website)return reply(400,{error:"Invalid request."});
     const service=clean(data.service,30),payment=clean(data.payment,30),player=clean(data.player,60),region=clean(data.region,100),notes=clean(data.notes,500);
     if(!Object.hasOwn(services,service)||!payments.has(payment)||!player||!region)return reply(400,{error:"Missing or invalid contract details."});
-    if(!Number.isInteger(data.damage)||data.damage<10000||data.damage>7000000||data.damage%10000!==0||!sides.has(data.side))return reply(400,{error:"Invalid damage or side."});
+    const rebellion=service==="rebellion";
+    if(rebellion){
+      if(data.nonCapital!==true||payment!=="Gold"||!Number.isInteger(data.supporters)||data.supporters<1||data.supporters>5)return reply(400,{error:"Invalid supporter count or payment."});
+    }else if(!Number.isInteger(data.damage)||data.damage<10000||data.damage>7000000||data.damage%10000!==0||!sides.has(data.side))return reply(400,{error:"Invalid damage or side."});
     const battleUrl=clean(data.battleUrl,500);
     if((typeof data.battleUrl==="string"&&data.battleUrl.length>500)||!validBattleUrl(battleUrl))return reply(400,{error:"Invalid battle link."});
-    const fields=[{name:"Player",value:player,inline:true},{name:"Region / battle",value:region,inline:true}];
-    if(battleUrl)fields.push({name:"Battle link",value:battleUrl});
-    fields.push({name:"Service",value:services[service],inline:true},{name:"Side",value:data.side,inline:true},{name:"Requested damage",value:data.damage.toLocaleString("en-US")+" DMG",inline:true});
+    const fields=[{name:"Player",value:player,inline:true},{name:rebellion?"Target region":"Region / battle",value:region,inline:true}];
+    if(battleUrl)fields.push({name:rebellion?"Region link":"Battle link",value:battleUrl});
+    fields.push({name:"Service",value:services[service],inline:true});
+    if(rebellion)fields.push({name:"Target eligibility",value:"Requester confirms non-capital region",inline:true},{name:"Supporters needed",value:String(data.supporters)+" / 5",inline:true},{name:"In-game activation cost",value:String(data.supporters*50)+" G (excluding travel and PEACE fees)",inline:true},{name:"Scope",value:"Activation only; combat support booked separately."});
+    else fields.push({name:"Side",value:data.side,inline:true},{name:"Requested damage",value:data.damage.toLocaleString("en-US")+" DMG",inline:true});
     fields.push({name:"Payment",value:payment,inline:true});
     if(notes)fields.push({name:"Notes",value:notes});
     const webhook=configuredWebhook();

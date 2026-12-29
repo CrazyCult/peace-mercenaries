@@ -18,7 +18,7 @@ Le fichier `config.js` permet de modifier :
 
 - le nom du contact dans Parlamentum ;
 - une adresse Discord facultative ;
-- les tarifs en or par 10 000 dégâts (valeur `null` : devis sur demande) pour Battle support, Naval support et Security.
+- les tarifs en or par 10 000 dégâts (valeur `null` : devis sur demande) pour Battle support et Naval support.
 
 Les tarifs n'ont pas encore été définis : aucun taux provenant d'un concurrent n'est présenté comme un prix PEACE.
 
@@ -30,7 +30,7 @@ Les tarifs n'ont pas encore été définis : aucun taux provenant d'un concurren
 
 Ne jamais mettre l'URL du webhook dans le dépôt, le JavaScript public, ni la partager dans un salon public.
 
-La fonction Vercel `api/contract.mjs` valide les données (trois services, Attacker ou Defender, lien de bataille HTTP/HTTPS facultatif), transmet le contrat à Discord, lien compris, et ajoute une mention `@here`. Pour notifier tous les membres du salon, définir `DISCORD_NOTIFY_MENTION` à `@everyone` dans Vercel, puis redéployer. Seule cette mention contrôlée côté serveur est autorisée ; les textes des visiteurs restent dans la fiche du contrat. Le formulaire confirme l'envoi seulement si Discord l'a accepté. Sans webhook configuré ou en cas d'erreur, le message reste disponible à copier pour le transmettre dans Parlamentum. Le formulaire ne réalise aucun paiement.
+La fonction Vercel `api/contract.mjs` valide les données (Battle support et Naval support : camp et dégâts ; Rebellion services : région non capitale confirmée, 1 à 5 soutiens, paiement en or, coût de jeu de 50 G par soutien hors déplacement et rémunération ; lien HTTP/HTTPS facultatif), transmet le contrat à Discord, lien compris, et ajoute une mention `@here`. Pour notifier tous les membres du salon, définir `DISCORD_NOTIFY_MENTION` à `@everyone` dans Vercel, puis redéployer. Seule cette mention contrôlée côté serveur est autorisée ; les textes des visiteurs restent dans la fiche du contrat. Le formulaire confirme l'envoi seulement si Discord l'a accepté. Sans webhook configuré ou en cas d'erreur, le message reste disponible à copier pour le transmettre dans Parlamentum. Le formulaire ne réalise aucun paiement.
 
 Protection basique : champ invisible anti-robots, validation serveur, contrôle de l'origine et limitation de fréquence par instance de fonction (non globale). Pour une limitation stricte en cas de spam, ajouter une règle de limitation Vercel Firewall sur `/api/contract`. Aucune promesse de disponibilité ou de victoire n'est affichée. La publication des modifications reste réservée aux personnes ayant accès au dépôt GitHub.
 

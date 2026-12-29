@@ -2,7 +2,7 @@
   "use strict";
   const i18n = window.PEACE_I18N, t = i18n.t;
   const config = window.PEACE_CONFIG || {};
-  const services = {land:"Battle support",naval:"Naval support",security:"Security"};
+  const services = {land:"Battle support",naval:"Naval support",rebellion:"Rebellion services"};
   const paymentKeys = {"Gold":"gold","Equipment supplied":"equip","Gold + equipment":"mixed"};
   const byId = id => document.getElementById(id);
   const form = byId("contract-form"), service = byId("service"), damage = byId("damage-number"), range = byId("damage-range");
@@ -16,7 +16,7 @@
   if(config.discordUrl){
     try{const url=new URL(config.discordUrl);if(url.protocol==="https:"&&["discord.gg","discord.com","www.discord.com"].includes(url.hostname)){byId("discord-link").href=url.href;byId("discord-link").hidden=false;}}catch(_){}
   }
-  function getState(){const data=new FormData(form);return {service:service.value,payment:data.get("payment"),damage:Number(damage.value)};}
+  function getState(){const data=new FormData(form),rebellion=service.value==="rebellion";return {service:service.value,payment:rebellion?"Gold":data.get("payment"),damage:rebellion?null:Number(damage.value),supporters:rebellion?Number(data.get("supporters")):null};}
   const liveMessages = new Map();
   function live(id,key,params={}) {
     liveMessages.set(id,{key,params});
@@ -25,13 +25,30 @@
   function clearLive(id) { liveMessages.delete(id); byId(id).textContent=""; }
   function quote(s, language=i18n.lang){
     const translate = key => t(key,{},language);
+    if(s.service==="rebellion")return {price:translate("onRequest"),note:t("rebellionQuote",{cost:i18n.number(s.supporters*50,language)},language)};
     if(s.payment==="Equipment supplied")return {price:translate("equipmentAgreement"),note:translate("equipmentNote")};
     if(s.payment==="Gold + equipment")return {price:translate("customQuote"),note:translate("customNote")};
     const rate=(config.damageRates||{})[s.service];
     if(typeof rate==="number"&&Number.isFinite(rate)&&rate>=0&&Number.isInteger(s.damage)&&s.damage>=10000&&s.damage<=7000000&&s.damage%10000===0)return {price:i18n.number(rate*s.damage/10000,language)+" G",note:translate("indicative")};
     return {price:translate("onRequest"),note:translate("confirmPrice")};
   }
+  function configureService(){
+    const rebellion=service.value==="rebellion";
+    const side=form.elements.namedItem("side"), supporters=form.elements.namedItem("supporters");
+    byId("side-field").hidden=rebellion;side.disabled=rebellion;
+    byId("supporters-field").hidden=!rebellion;supporters.disabled=!rebellion;
+    byId("rebellion-info").hidden=!rebellion;form.elements.namedItem("nonCapital").disabled=!rebellion;
+    byId("damage-field").hidden=rebellion;damage.disabled=rebellion;range.disabled=rebellion;
+    byId("combat-payment").hidden=rebellion;byId("combat-payment").disabled=rebellion;
+    byId("rebellion-payment").hidden=!rebellion;
+    const regionLabel=byId("region-label"), regionInput=form.elements.namedItem("region"), linkLabel=byId("link-label");
+    regionLabel.dataset.i18n=rebellion?"targetRegion":"region";regionLabel.textContent=t(regionLabel.dataset.i18n);
+    regionInput.dataset.i18nPlaceholder=rebellion?"targetRegionPlaceholder":"regionPlaceholder";regionInput.placeholder=t(regionInput.dataset.i18nPlaceholder);
+    linkLabel.dataset.i18n=rebellion?"regionLink":"battleLink";linkLabel.textContent=t(linkLabel.dataset.i18n);
+    if(rebellion)byId("rebellion-cost").textContent=i18n.number(Number(supporters.value)*50)+" G";
+  }
   function updateQuote(){
+    configureService();
     const s=getState(),q=quote(s);
     byId("summary-price").textContent=q.price;byId("summary-note").textContent=q.note;
     cards.forEach(card=>card.setAttribute("aria-pressed",String(card.dataset.service===s.service)));
@@ -64,17 +81,22 @@
     byId("receipt-icon").textContent=phase==="sent"?"✓":phase==="sending"?"…":"!";
     byId("receipt-title").textContent=t(phase==="sent"?"sentTitle":phase==="sending"?"sending":"deliveryUnconfirmed");
     byId("delivery-status").hidden=phase==="sending";
-    byId("receipt-damage").textContent=i18n.number(receipt.damage);
+    const rebellion=receipt.service==="rebellion";
+    const metricLabel=byId("receipt-metric-label");
+    metricLabel.dataset.i18n=rebellion?"triggerCost":"damage";metricLabel.textContent=t(metricLabel.dataset.i18n);
+    byId("receipt-damage").textContent=i18n.number(rebellion?receipt.supporters*50:receipt.damage);
+    byId("receipt-metric-unit").textContent=rebellion?"G":"DMG";
     const details=byId("receipt-details");
     details.replaceChildren(
       summaryRow("player",receipt.player),
-      summaryRow("region",receipt.region),
+      summaryRow(rebellion?"targetRegion":"region",receipt.region),
       summaryRow("service",t(receipt.service)),
-      summaryRow("side",t(receipt.side==="Attacker"?"attacker":"defender")),
+      rebellion?summaryRow("supporters",i18n.number(receipt.supporters)):summaryRow("side",t(receipt.side==="Attacker"?"attacker":"defender")),
       summaryRow("payment",t(paymentKeys[receipt.payment]||"payment")),
       summaryRow("price",quote(receipt).price)
     );
-    if(receipt.battleUrl)details.append(summaryRow("battleLink",receipt.battleUrl,{url:receipt.battleUrl,wide:true}));
+    if(rebellion)details.append(summaryRow("scope",t("triggerOnly"),{wide:true}));
+    if(receipt.battleUrl)details.append(summaryRow(rebellion?"regionLink":"battleLink",receipt.battleUrl,{url:receipt.battleUrl,wide:true}));
     if(receipt.notes)details.append(summaryRow("notes",receipt.notes,{wide:true}));
     byId("new-request").hidden=phase!=="sent";
     byId("receipt-fallback").hidden=phase!=="unconfirmed";
@@ -113,13 +135,18 @@
     const player=clean(data.get("player"),60),region=clean(data.get("region"),100),side=clean(data.get("side"),20),battleUrl=clean(data.get("battleUrl"),500),notes=clean(data.get("notes"),500);
     let error="";
     if(!player||!region)error="needDetails";
-    else if(!["Attacker","Defender"].includes(side))error="needSide";
+    else if(s.service!=="rebellion"&&!["Attacker","Defender"].includes(side))error="needSide";
+    else if(s.service==="rebellion"&&(!Number.isInteger(s.supporters)||s.supporters<1||s.supporters>5))error="invalidRequest";
     else if(!validBattleUrl(battleUrl))error="invalidUrl";
     if(error){live("form-error",error);byId("form-error").hidden=false;return;}
-    receipt={player,region,battleUrl,service:s.service,payment:s.payment,damage:s.damage,side,notes};
-    const lines=["PEACE — CONTRACT REQUEST","Player: "+player,"Region / battle: "+region];
-    if(battleUrl)lines.push("Battle link: "+battleUrl);
-    lines.push("Service: "+services[s.service],"Side: "+side,"Requested damage: "+englishNumber(s.damage),"Payment: "+s.payment,"Estimated price: "+q.price);
+    const rebellion=s.service==="rebellion";
+    receipt={player,region,battleUrl,service:s.service,payment:s.payment,notes,...(rebellion?{supporters:s.supporters,nonCapital:data.get("nonCapital")==="yes"}:{damage:s.damage,side})};
+    const lines=["PEACE — CONTRACT REQUEST","Player: "+player,(rebellion?"Target region: ":"Region / battle: ")+region];
+    if(battleUrl)lines.push((rebellion?"Region link: ":"Battle link: ")+battleUrl);
+    lines.push("Service: "+services[s.service]);
+    if(rebellion)lines.push("Target confirmed non-capital by requester","Supporters needed: "+s.supporters,"In-game activation cost: "+englishNumber(s.supporters*50)+" G (excluding travel and PEACE fees)","Scope: Activation only; combat support booked separately.");
+    else lines.push("Side: "+side,"Requested damage: "+englishNumber(s.damage));
+    lines.push("Payment: "+s.payment,"Estimated price: "+q.price);
     if(notes)lines.push("Notes: "+notes);
     lines.push("Please confirm availability and terms.");
     byId("request-text").value=lines.join("\n");byId("request-text").hidden=true;

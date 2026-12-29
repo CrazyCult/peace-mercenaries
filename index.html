@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="PEACE — Paid Experts At Creating Emergencies. Independent land, naval and security support in Parlamentum.">
+  <meta name="description" content="PEACE — Paid Experts At Creating Emergencies. Independent land, naval and rebellion services in Parlamentum.">
   <meta name="theme-color" content="#171c17">
   <title>PEACE — Paid Experts At Creating Emergencies</title>
   <link rel="icon" href="assets/peace-logo.webp">
@@ -60,29 +60,38 @@
       <div class="service-grid">
         <button class="service" data-service="land" type="button" aria-pressed="true"><span class="service-symbol" aria-hidden="true">⚔︎</span><span class="service-text"><strong data-i18n="land">Battle support</strong><small data-i18n="landDesc">Land battle reinforcements.</small></span><span class="service-arrow" aria-hidden="true">↗</span></button>
         <button class="service" data-service="naval" type="button" aria-pressed="false"><span class="service-symbol" aria-hidden="true">⚓︎</span><span class="service-text"><strong data-i18n="naval">Naval support</strong><small data-i18n="navalDesc">Support in naval battles.</small></span><span class="service-arrow" aria-hidden="true">↗</span></button>
-        <button class="service" data-service="security" type="button" aria-pressed="false"><span class="service-symbol" aria-hidden="true">⛨</span><span class="service-text"><strong data-i18n="security">Security</strong><small data-i18n="securityDesc">Defense and rebellion support.</small></span><span class="service-arrow" aria-hidden="true">↗</span></button>
+        <button class="service" data-service="rebellion" type="button" aria-pressed="false"><span class="service-symbol" aria-hidden="true">✊︎</span><span class="service-text"><strong data-i18n="rebellion">Rebellion services</strong><small data-i18n="rebellionDesc">Help trigger a rebellion.</small></span><span class="service-arrow" aria-hidden="true">↗</span></button>
       </div>
     </section>
     <section id="contract" class="contract-section wrap">
       <h2 data-i18n="request">Request a contract</h2>
       <div class="contract-grid">
         <form id="contract-form" class="contract-form">
-          <div class="fields two"><label><span data-i18n="player">In-game name</span><input required name="player" maxlength="60" autocomplete="nickname" placeholder="Your player name" data-i18n-placeholder="playerPlaceholder"></label><label><span data-i18n="region">Region or battle</span><input required name="region" maxlength="100" placeholder="Region / battle name" data-i18n-placeholder="regionPlaceholder"></label></div>
-          <div class="fields"><label><span data-i18n="battleLink">Battle link</span><small data-i18n="optional">(optional)</small><input name="battleUrl" type="url" maxlength="500" inputmode="url" placeholder="https://…" pattern="https?://.+"></label></div>
+          <div class="fields two"><label><span data-i18n="player">In-game name</span><input required name="player" maxlength="60" autocomplete="nickname" placeholder="Your player name" data-i18n-placeholder="playerPlaceholder"></label><label><span id="region-label" data-i18n="region">Region or battle</span><input required name="region" maxlength="100" placeholder="Region / battle name" data-i18n-placeholder="regionPlaceholder"></label></div>
+          <div class="fields"><label><span id="link-label" data-i18n="battleLink">Battle link</span><small data-i18n="optional">(optional)</small><input name="battleUrl" type="url" maxlength="500" inputmode="url" placeholder="https://…" pattern="https?://.+"></label></div>
           <div class="fields two">
-            <label><span data-i18n="service">Service</span><select name="service" id="service"><option value="land" data-i18n="land">Battle support</option><option value="naval" data-i18n="naval">Naval support</option><option value="security" data-i18n="security">Security</option></select></label>
-            <label><span data-i18n="side">Side</span><select name="side" required><option value="" disabled selected data-i18n="chooseSide">Select a side</option><option value="Attacker" data-i18n="attacker">Attacker</option><option value="Defender" data-i18n="defender">Defender</option></select></label>
+            <label><span data-i18n="service">Service</span><select name="service" id="service"><option value="land" data-i18n="land">Battle support</option><option value="naval" data-i18n="naval">Naval support</option><option value="rebellion" data-i18n="rebellion">Rebellion services</option></select></label>
+            <label id="side-field"><span data-i18n="side">Side</span><select name="side" required><option value="" disabled selected data-i18n="chooseSide">Select a side</option><option value="Attacker" data-i18n="attacker">Attacker</option><option value="Defender" data-i18n="defender">Defender</option></select></label>
+            <label id="supporters-field" hidden><span data-i18n="supporters">Supporters needed</span><select name="supporters" disabled required><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option></select></label>
           </div>
-          <div class="fields damage-field">
+          <div id="rebellion-info" class="rebellion-info" hidden>
+            <div class="rebellion-cost"><span data-i18n="triggerCost">In-game activation cost</span><strong id="rebellion-cost">250 G</strong></div>
+            <p data-i18n="rebellionRules">5 different players in the region are needed to start a rebellion. Each support costs 50 gold. The fifth support starts a 24-hour battle.</p>
+            <p data-i18n="rebellionExtra">Travel and PEACE fees are extra. Combat support is booked separately.</p>
+            <div class="rebellion-restriction"><strong data-i18n="nonCapitalOnly">Non-capital regions only</strong><p data-i18n="capitalRule">Capital uprisings require local citizens with voting rights. PEACE cannot trigger them as foreign mercenaries.</p></div>
+            <label class="rebellion-confirm"><input type="checkbox" name="nonCapital" value="yes" required disabled><span data-i18n="confirmNonCapital">I confirm that the target region is not a capital.</span></label>
+          </div>
+          <div id="damage-field" class="fields damage-field">
             <div class="range-title"><label for="damage-number" data-i18n="damage">Requested damage</label><div class="number-unit"><input id="damage-number" name="damage" type="number" min="10000" max="7000000" step="10000" value="100000" required><span>DMG</span></div></div>
             <input type="range" id="damage-range" min="10000" max="7000000" step="10000" value="100000" aria-label="Requested damage" data-i18n-aria="damage">
             <div class="range-labels"><span>10K</span><span>7M</span></div>
           </div>
-          <fieldset class="payment"><legend data-i18n="payment">Payment</legend><div class="payment-grid">
+          <fieldset class="payment" id="combat-payment"><legend data-i18n="payment">Payment</legend><div class="payment-grid">
             <label class="payment-choice"><input type="radio" name="payment" value="Gold" checked><span data-i18n="gold">Gold</span></label>
             <label class="payment-choice"><input type="radio" name="payment" value="Equipment supplied"><span data-i18n="equip">Supply equipment</span></label>
             <label class="payment-choice"><input type="radio" name="payment" value="Gold + equipment"><span data-i18n="mixed">Mixed</span></label>
           </div></fieldset>
+          <div id="rebellion-payment" class="rebellion-payment" hidden><span data-i18n="payment">Payment</span><strong data-i18n="gold">Gold</strong></div>
           <div class="fields"><label><span data-i18n="notes">Notes</span><small data-i18n="optional">(optional)</small><textarea name="notes" rows="2" maxlength="500" placeholder="Timing, supplies, other details…" data-i18n-placeholder="notesPlaceholder"></textarea></label></div>
           <div hidden aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
           <button type="submit" class="btn btn-large" id="send-request"><span id="submit-label">Request a contract</span> <span id="submit-arrow" aria-hidden="true">↗</span></button>
@@ -97,7 +106,7 @@
             </div>
             <div class="receipt-body">
               <h3 class="receipt-heading" data-i18n="requestSummary">Contract summary</h3>
-              <div class="receipt-damage"><span data-i18n="damage">Requested damage</span><div><strong id="receipt-damage"></strong><small>DMG</small></div></div>
+              <div class="receipt-damage"><span id="receipt-metric-label" data-i18n="damage">Requested damage</span><div><strong id="receipt-damage"></strong><small id="receipt-metric-unit">DMG</small></div></div>
               <dl id="receipt-details" class="receipt-details"></dl>
             </div>
             <button type="button" id="new-request" class="btn btn-outline receipt-action" data-i18n="newRequest" hidden>New request</button>
