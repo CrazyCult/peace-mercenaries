@@ -55,7 +55,9 @@ export default {
     try{
       const result=await globalThis.fetch(webhook,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
         username:"PEACE Contract Desk",
-        allowed_mentions:{parse:[]},
+        // Only this server-controlled mention can notify; visitor text stays in the embed.
+        content:process.env.DISCORD_NOTIFY_MENTION==="@everyone"?"@everyone":"@here",
+        allowed_mentions:{parse:["everyone"]},
         embeds:[{title:"New contract request",color:0xD9AA5D,fields,footer:{text:"Parlamentum · In-game services only"},timestamp:new Date().toISOString()}]
       }),redirect:"error",signal:AbortSignal.timeout(8000)});
       if(!result.ok)return reply(502,{error:"Discord could not confirm the request. Contact PEACE in-game."});
