@@ -22,6 +22,22 @@
   const contributions = battle => Array.isArray(battle.contributions) ? battle.contributions : [];
   const total = battle => contributions(battle).reduce((sum, entry) => sum + damage(entry.damage), 0);
   const count = (key,n) => t(key,{n:number(n)});
+  // Fusionne les données saisies à la main (records.json) et celles envoyées par l'extension (PEACE Sync).
+  function merge(manual, live) {
+    if (!live || !Array.isArray(live.members) || !Array.isArray(live.battles)) return manual;
+    const key = name => String(name || "").trim().toLowerCase();
+    const byName = new Map(manual.members.map(m => [key(m.name), m]));
+    const ids = new Map(); // identifiant du jeu → identifiant déjà utilisé dans records.json
+    const synced = live.members.map(m => {
+      const old = byName.get(key(m.name));
+      if (!old) return m;
+      byName.delete(key(m.name)); ids.set(m.id, old.id);
+      return {...old, ...m, id:old.id, role:m.role || old.role, level:m.level ?? old.level, strength:m.strength ?? old.strength, careerDamage:m.careerDamage ?? old.careerDamage};
+    });
+    const battles = live.battles.map(b => ({...b, contributions:contributions(b).map(c => ({...c, memberId:ids.get(c.memberId) || c.memberId}))}));
+    const urls = new Set(battles.map(b => b.url));
+    return {members:[...synced, ...byName.values()], battles:[...battles, ...manual.battles.filter(b => !b.url || !urls.has(b.url))], updatedAt:live.updatedAt};
+  }
   function render(data) {
     if (!Array.isArray(data.members) || !Array.isArray(data.battles)) throw new Error("Invalid records");
     const members = data.members;
@@ -29,7 +45,7 @@
     const roster = document.getElementById("roster-list");
     const log = document.getElementById("operation-list");
     const stats = document.getElementById("battle-totals");
-    document.getElementById("roster-count").textContent = count("countOperators",members.length);
+    document.getElementById("roster-count").textContent = count("countOperators",members.length) + (data.updatedAt ? " · "+t("updated",{date:new Date(data.updatedAt).toLocaleString(i18n.lang,{dateStyle:"medium",timeStyle:"short"})}) : "");
     document.getElementById("battle-count").textContent = count("countBattles",battles.length);
     roster.replaceChildren();
     if (!members.length) roster.append(create("p","record-empty",t("noOperators")));
@@ -96,5 +112,9 @@
     for(const id of ["roster-list","operation-list"])document.getElementById(id).replaceChildren(create("p","record-empty",t("unavailable")));
   }
   document.addEventListener("peace-language-change",()=>{if(savedData)render(savedData);else if(loadFailed)renderError();});
-  fetch("/data/records.json",{cache:"no-cache"}).then(res => { if (!res.ok) throw new Error("Records unavailable"); return res.json(); }).then(data=>{render(data);savedData=data;}).catch(()=>{loadFailed=true;renderError();});
+  const json = (url,options) => fetch(url,options).then(res => { if (!res.ok) throw new Error("Records unavailable"); return res.json(); });
+  const syncUrl = window.PEACE_CONFIG?.syncUrl;
+  // Si PEACE Sync ne répond pas, le site affiche les données de records.json.
+  Promise.all([json("/data/records.json",{cache:"no-cache"}), syncUrl ? json(syncUrl,{signal:AbortSignal.timeout(8000)}).catch(()=>null) : null])
+    .then(([manual,live])=>{const data=merge(manual,live);render(data);savedData=data;}).catch(()=>{loadFailed=true;renderError();});
 })();

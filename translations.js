@@ -1,6 +1,7 @@
 /* Public UI translations: Parlamentum’s 12 interface languages. */
 window.PEACE_TRANSLATIONS = {
   "en": {
+    "updated": "updated {date}",
     "language": "Language",
     "home": "PEACE home",
     "navigation": "Team and battle records",
@@ -91,6 +92,7 @@ window.PEACE_TRANSLATIONS = {
     "clipboardUnavailable": "Clipboard unavailable. Select and copy the message manually."
   },
   "fr": {
+    "updated": "mis à jour le {date}",
     "language": "Langue",
     "home": "Accueil PEACE",
     "navigation": "Effectif et historique des batailles",
@@ -181,6 +183,7 @@ window.PEACE_TRANSLATIONS = {
     "clipboardUnavailable": "Presse-papiers indisponible. Sélectionnez et copiez le message manuellement."
   },
   "de": {
+    "updated": "aktualisiert: {date}",
     "language": "Sprache",
     "home": "PEACE Startseite",
     "navigation": "Team und Kampfverlauf",
@@ -271,6 +274,7 @@ window.PEACE_TRANSLATIONS = {
     "clipboardUnavailable": "Zwischenablage nicht verfügbar. Nachricht manuell markieren und kopieren."
   },
   "es": {
+    "updated": "actualizado: {date}",
     "language": "Idioma",
     "home": "Inicio de PEACE",
     "navigation": "Equipo e historial de batallas",
@@ -361,6 +365,7 @@ window.PEACE_TRANSLATIONS = {
     "clipboardUnavailable": "Portapapeles no disponible. Selecciona y copia el mensaje manualmente."
   },
   "pt": {
+    "updated": "atualizado: {date}",
     "language": "Idioma",
     "home": "Início da PEACE",
     "navigation": "Equipe e histórico de batalhas",
@@ -451,6 +456,7 @@ window.PEACE_TRANSLATIONS = {
     "clipboardUnavailable": "Área de transferência indisponível. Selecione e copie a mensagem manualmente."
   },
   "tr": {
+    "updated": "güncellendi: {date}",
     "language": "Dil",
     "home": "PEACE ana sayfa",
     "navigation": "Ekip ve savaş geçmişi",
@@ -541,6 +547,7 @@ window.PEACE_TRANSLATIONS = {
     "clipboardUnavailable": "Pano kullanılamıyor. Mesajı seçip elle kopyalayın."
   },
   "it": {
+    "updated": "aggiornato: {date}",
     "language": "Lingua",
     "home": "Home PEACE",
     "navigation": "Squadra e storico delle battaglie",
@@ -631,6 +638,7 @@ window.PEACE_TRANSLATIONS = {
     "clipboardUnavailable": "Appunti non disponibili. Seleziona e copia il messaggio manualmente."
   },
   "ru": {
+    "updated": "обновлено: {date}",
     "language": "Язык",
     "home": "Главная PEACE",
     "navigation": "Состав и история сражений",
@@ -721,6 +729,7 @@ window.PEACE_TRANSLATIONS = {
     "clipboardUnavailable": "Буфер обмена недоступен. Выделите и скопируйте сообщение вручную."
   },
   "id": {
+    "updated": "diperbarui: {date}",
     "language": "Bahasa",
     "home": "Beranda PEACE",
     "navigation": "Tim dan riwayat pertempuran",
@@ -811,6 +820,7 @@ window.PEACE_TRANSLATIONS = {
     "clipboardUnavailable": "Papan klip tidak tersedia. Pilih dan salin pesan secara manual."
   },
   "zh-Hant": {
+    "updated": "更新於 {date}",
     "language": "語言",
     "home": "PEACE 首頁",
     "navigation": "成員與戰鬥紀錄",
@@ -901,6 +911,7 @@ window.PEACE_TRANSLATIONS = {
     "clipboardUnavailable": "無法使用剪貼簿。請手動選取並複製訊息。"
   },
   "th": {
+    "updated": "อัปเดต: {date}",
     "language": "ภาษา",
     "home": "หน้าแรก PEACE",
     "navigation": "ทีมและประวัติการรบ",
@@ -991,6 +1002,7 @@ window.PEACE_TRANSLATIONS = {
     "clipboardUnavailable": "ไม่สามารถใช้คลิปบอร์ดได้ เลือกและคัดลอกข้อความด้วยตนเอง"
   },
   "ko": {
+    "updated": "업데이트: {date}",
     "language": "언어",
     "home": "PEACE 홈",
     "navigation": "팀 및 전투 기록",

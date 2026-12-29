@@ -48,7 +48,15 @@ L'éditeur ne dispose pas d'un accès en écriture au dépôt et ne publie pas d
 
 `Career DMG` désigne le total de carrière du jeu saisi manuellement. `PEACE DMG` est calculé à partir des contributions individuelles enregistrées dans les batailles, pas d'après le total de carrière. Les statistiques inconnues restent vides ; aucun résultat n'est inventé.
 
-Aucune synchronisation avec Parlamentum n'est activée : il faut confirmer une API publique autorisée et ses données de bataille avant d'ajouter une intégration. Ne pas utiliser de cookies de session ou de jetons du jeu dans le JavaScript public.
+## PEACE Sync
+
+L'onglet « Peace » de l'extension Parlamentum Brain ajoute ou retire les mercenaires et envoie, une fois par jour, leurs statistiques et leurs batailles au serveur `forge-api` (`/api/peace`). Le site lit cette adresse, réglée par `syncUrl` dans `config.js`, et la fusionne avec `data/records.json` :
+
+- un membre présent des deux côtés est reconnu par son nom en jeu ; les statistiques du jeu remplacent celles saisies à la main ;
+- une bataille saisie à la main reste affichée, sauf si son lien est celui d'une bataille synchronisée ;
+- si le serveur ne répond pas, le site affiche seulement `data/records.json`.
+
+L'extension lit uniquement ce que le jeu affiche déjà. Aucun cookie ni jeton du jeu n'est envoyé au serveur ou au site.
 
 ## Langues du site
 
