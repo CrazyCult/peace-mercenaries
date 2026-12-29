@@ -1,11 +1,18 @@
 // Vercel Function. DISCORD_WEBHOOK_URL is a server-side environment secret.
-const services = {land:"Battle support",naval:"Naval forces",security:"Security",emergency:"Emergency response",standby:"Standby",logistics:"Military logistics"};
-const sides = new Set(["To be agreed","Attacker","Defender","Rebels","Government"]);
+const services = {land:"Battle support",naval:"Naval support",security:"Security"};
+const sides = new Set(["Attacker","Defender"]);
 const payments = new Set(["Gold","Equipment supplied","Gold + equipment"]);
 const recent = new Map();
 const MAX_BODY = 4096;
 const reply = (status, body) => Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
 const clean = (value, limit) => typeof value === "string" ? value.replace(/[\r\n]+/g," ").trim().slice(0,limit) : "";
+function validBattleUrl(value) {
+  if (!value) return true;
+  try {
+    const url = new URL(value);
+    return ["https:","http:"].includes(url.protocol) && !url.username && !url.password;
+  } catch (_) { return false; }
+}
 function configuredWebhook() {
   try {
     const url = new URL(process.env.DISCORD_WEBHOOK_URL || "");
@@ -28,17 +35,12 @@ export default {
     if(!data||typeof data!=="object"||Array.isArray(data)||data.website)return reply(400,{error:"Invalid request."});
     const service=clean(data.service,30),payment=clean(data.payment,30),player=clean(data.player,60),region=clean(data.region,100),notes=clean(data.notes,500);
     if(!Object.hasOwn(services,service)||!payments.has(payment)||!player||!region)return reply(400,{error:"Missing or invalid contract details."});
-    const fields=[{name:"Player",value:player,inline:true},{name:"Region / battle",value:region,inline:true},{name:"Service",value:services[service],inline:true}];
-    if(service==="standby"){
-      if(!Number.isInteger(data.days)||data.days<1||data.days>7)return reply(400,{error:"Invalid standby duration."});
-      fields.push({name:"Duration",value:data.days+" day(s)",inline:true});
-    }else if(service==="logistics"){
-      const equipment=clean(data.equipment,120);if(!equipment)return reply(400,{error:"Specify equipment."});
-      fields.push({name:"Equipment",value:equipment});
-    }else{
-      if(!Number.isInteger(data.damage)||data.damage<10000||data.damage>7000000||data.damage%10000!==0||!sides.has(data.side))return reply(400,{error:"Invalid damage or side."});
-      fields.push({name:"Requested damage",value:data.damage.toLocaleString("en-US")+" DMG",inline:true},{name:"Side",value:data.side,inline:true});
-    }
+    if(!Number.isInteger(data.damage)||data.damage<10000||data.damage>7000000||data.damage%10000!==0||!sides.has(data.side))return reply(400,{error:"Invalid damage or side."});
+    const battleUrl=clean(data.battleUrl,500);
+    if((typeof data.battleUrl==="string"&&data.battleUrl.length>500)||!validBattleUrl(battleUrl))return reply(400,{error:"Invalid battle link."});
+    const fields=[{name:"Player",value:player,inline:true},{name:"Region / battle",value:region,inline:true}];
+    if(battleUrl)fields.push({name:"Battle link",value:battleUrl});
+    fields.push({name:"Service",value:services[service],inline:true},{name:"Side",value:data.side,inline:true},{name:"Requested damage",value:data.damage.toLocaleString("en-US")+" DMG",inline:true});
     fields.push({name:"Payment",value:payment,inline:true});
     if(notes)fields.push({name:"Notes",value:notes});
     const webhook=configuredWebhook();
