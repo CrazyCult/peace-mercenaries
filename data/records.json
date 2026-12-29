@@ -3,11 +3,12 @@
     {
       "id": "crazycult",
       "name": "CrazyCult",
-      "role": "Founder / Contract contact",
+      "role": "Founder",
       "level": null,
       "strength": null,
       "careerDamage": null,
-      "profileUrl": ""
+      "profileUrl": "",
+      "rosterOnly": true
     }
   ],
   "battles": []

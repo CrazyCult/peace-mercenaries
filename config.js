@@ -1,6 +1,6 @@
 // Public website settings. Never put tokens or passwords in this file.
 window.PEACE_CONFIG = {
-  contact: "CrazyCult",
+  contact: "Erylios",
   discordUrl: "",
   // Public statistics sent by the "Peace" tab of Parlamentum Brain. Empty = data/records.json only.
   syncUrl: "/api/peace",

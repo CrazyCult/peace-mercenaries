@@ -7,7 +7,7 @@
   const form = byId("contract-form"), service = byId("service"), damage = byId("damage-number"), range = byId("damage-range");
   const englishNumber = value => i18n.number(value,"en");
   const clean = (value, limit=500) => String(value || "").replace(/[\r\n]+/g," ").trim().slice(0,limit);
-  const contact = clean(config.contact,60) || "CrazyCult";
+  const contact = clean(config.contact,60) || "Erylios";
   const cards = [...document.querySelectorAll("[data-service]")];
   document.querySelectorAll("[data-contact]").forEach(el=>el.textContent=contact);
   if(config.discordUrl){
