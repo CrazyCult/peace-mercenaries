@@ -50,11 +50,19 @@ L'éditeur ne dispose pas d'un accès en écriture au dépôt et ne publie pas d
 
 ## PEACE Sync
 
-L'onglet « Peace » de l'extension Parlamentum Brain ajoute ou retire les mercenaires et envoie, une fois par jour, leurs statistiques et leurs batailles au serveur `forge-api` (`/api/peace`). Le site lit cette adresse, réglée par `syncUrl` dans `config.js`, et la fusionne avec `data/records.json` :
+L'onglet « Peace » de l'extension Parlamentum Brain ajoute ou retire les mercenaires et envoie, une fois par jour, leurs statistiques et leurs batailles à la fonction `api/peace.mjs` de ce site. Le site lit ces données (`syncUrl` dans `config.js`) et les fusionne avec `data/records.json` :
 
 - un membre présent des deux côtés est reconnu par son nom en jeu ; les statistiques du jeu remplacent celles saisies à la main ;
 - une bataille saisie à la main reste affichée, sauf si son lien est celui d'une bataille synchronisée ;
 - si le serveur ne répond pas, le site affiche seulement `data/records.json`.
+
+Réglage dans le projet Vercel, une seule fois :
+
+1. **Storage** : relier une base « Upstash for Redis » au projet (les variables `KV_REST_API_URL` et `KV_REST_API_TOKEN` sont créées automatiquement).
+2. **Settings → Environment Variables** : créer `PEACE_KEY`, un code long et difficile à deviner.
+3. Redéployer, puis saisir ce même code dans l'onglet Peace de l'extension.
+
+Toute personne qui a ce code peut modifier le roster. Tests : `node --test test/peace.test.mjs`.
 
 L'extension lit uniquement ce que le jeu affiche déjà. Aucun cookie ni jeton du jeu n'est envoyé au serveur ou au site.
 
