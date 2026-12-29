@@ -32,6 +32,20 @@ Ne jamais mettre l'URL du webhook dans le dépôt, le JavaScript public, ni la p
 
 La fonction Vercel `api/contract.mjs` valide les données (trois services, Attacker ou Defender, lien de bataille HTTP/HTTPS facultatif), désactive les notifications par mentions et transmet le contrat à Discord, lien compris. Le formulaire confirme l'envoi seulement si Discord l'a accepté. Sans webhook configuré ou en cas d'erreur, le message reste disponible à copier pour le transmettre dans Parlamentum. Le formulaire ne réalise aucun paiement.
 
-Protection basique : champ invisible anti-robots, validation serveur, contrôle de l'origine et limitation de fréquence par instance de fonction (non globale). Pour une limitation stricte en cas de spam, ajouter une règle de limitation Vercel Firewall sur `/api/contract`. Aucune promesse de disponibilité ou de victoire n'est affichée. Il n'y a pas d'espace administrateur : les modifications se font dans le dépôt, qui peut ensuite être redéployé automatiquement par Vercel.
+Protection basique : champ invisible anti-robots, validation serveur, contrôle de l'origine et limitation de fréquence par instance de fonction (non globale). Pour une limitation stricte en cas de spam, ajouter une règle de limitation Vercel Firewall sur `/api/contract`. Aucune promesse de disponibilité ou de victoire n'est affichée. La publication des modifications reste réservée aux personnes ayant accès au dépôt GitHub.
 
 Le nom, le logo et le contenu sont destinés à un groupe fictif de mercenaires du jeu Parlamentum, non à une prestation réelle.
+
+## Roster et historique des batailles
+
+Le fichier `data/records.json` contient les opérateurs et les batailles. Pour l'éditer sans code :
+
+1. Ouvrir la page `/editor` du site. Elle charge les données publiées.
+2. Ajouter ou supprimer des opérateurs et batailles, renseigner les statistiques connues et les contributions individuelles.
+3. Cliquer sur **Copier le JSON**, puis sur **Modifier sur GitHub**. Remplacer le contenu du fichier par le JSON copié, puis cliquer sur **Commit changes**. Vercel redéploie automatiquement le site.
+
+L'éditeur ne dispose pas d'un accès en écriture au dépôt et ne publie pas directement. Les changements sont temporaires tant qu'ils ne sont pas exportés. Il est également possible de télécharger/importer le JSON. Les IDs des membres restent stables ; supprimer un membre du roster ne supprime pas ses contributions historiques.
+
+`Career DMG` désigne le total de carrière du jeu saisi manuellement. `PEACE DMG` est calculé à partir des contributions individuelles enregistrées dans les batailles, pas d'après le total de carrière. Les statistiques inconnues restent vides ; aucun résultat n'est inventé.
+
+Aucune synchronisation avec Parlamentum n'est activée : il faut confirmer une API publique autorisée et ses données de bataille avant d'ajouter une intégration. Ne pas utiliser de cookies de session ou de jetons du jeu dans le JavaScript public.

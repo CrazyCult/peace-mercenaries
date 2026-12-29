@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#171c17">
+  <title>PEACE — Éditeur du roster</title>
+  <link rel="icon" href="/assets/peace-logo.webp">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/editor.css">
+  <script src="/editor.js" defer></script>
+</head>
+<body>
+  <header class="nav"><div class="wrap nav-inner">
+    <a class="brand" href="/"><img src="/assets/peace-logo.webp" alt="" width="48" height="48"><span>PEACE<span class="gold">.</span><small>Paid Experts At Creating Emergencies</small></span></a>
+    <a class="btn btn-outline" href="/">Retour au site</a>
+  </div></header>
+  <main class="wrap editor">
+    <h1>Éditeur du roster et des batailles</h1>
+    <p>Brouillon local : aucune modification n'est publiée directement. Pour mettre le site à jour, copie le JSON puis remplace le contenu de <code>data/records.json</code> sur GitHub.</p>
+    <div class="editor-toolbar">
+      <button class="btn" id="copy-data" type="button" disabled>Copier le JSON</button>
+      <a class="btn btn-outline" href="https://github.com/CrazyCult/peace-mercenaries/edit/main/data/records.json" target="_blank" rel="noopener noreferrer">Modifier sur GitHub ↗</a>
+      <button class="btn btn-outline" id="download-data" type="button" disabled>Télécharger le JSON</button>
+      <label class="btn btn-outline import-button">Importer un JSON<input id="import-data" type="file" accept="application/json,.json"></label>
+    </div>
+    <p class="status" id="editor-status" role="status" aria-live="polite">Chargement des données…</p>
+    <form id="record-editor" hidden>
+      <div class="record-heading editor-heading"><h2>Roster</h2><button type="button" class="btn btn-outline" id="add-member">+ Ajouter un membre</button></div>
+      <div id="member-editor" class="editor-list"></div>
+      <div class="record-heading editor-heading"><h2>Historique des batailles</h2><button type="button" class="btn btn-outline" id="add-battle">+ Ajouter une bataille</button></div>
+      <div id="battle-editor" class="editor-list"></div>
+    </form>
+  </main>
+</body>
+</html>
