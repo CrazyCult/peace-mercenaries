@@ -101,7 +101,7 @@
         const people = create("div","battle-contributors");
         for (const c of contributions(battle)) {
           const member = members.find(m=>m.id===c.memberId) || members.find(m=>c.name && String(m.name).trim().toLowerCase()===String(c.name).trim().toLowerCase());
-          const name = member?.rosterOnly ? t("operator") : (member?.name || c.name || c.memberId);
+          const name = member?.name || c.name || c.memberId;
           const chip = create("span","",name); chip.append(create("b","",number(c.damage))); people.append(chip);
         }
         details.append(people); article.append(details);
