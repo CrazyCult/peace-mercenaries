@@ -49,3 +49,7 @@ L'éditeur ne dispose pas d'un accès en écriture au dépôt et ne publie pas d
 `Career DMG` désigne le total de carrière du jeu saisi manuellement. `PEACE DMG` est calculé à partir des contributions individuelles enregistrées dans les batailles, pas d'après le total de carrière. Les statistiques inconnues restent vides ; aucun résultat n'est inventé.
 
 Aucune synchronisation avec Parlamentum n'est activée : il faut confirmer une API publique autorisée et ses données de bataille avant d'ajouter une intégration. Ne pas utiliser de cookies de session ou de jetons du jeu dans le JavaScript public.
+
+## Langues du site
+
+Le sélecteur du menu propose les 12 langues de l'interface de Parlamentum. L'anglais est la langue par défaut ; le choix est mémorisé localement dans le navigateur. Les textes publics, le formulaire, les messages de statut et les statistiques sont traduits par `translations.js` et `i18n.js`. Les noms et textes libres des joueurs restent tels qu'ils sont saisis. Les demandes Discord et les messages à copier restent en anglais pour faciliter la gestion des contrats. L'éditeur interne `/editor` reste en français.

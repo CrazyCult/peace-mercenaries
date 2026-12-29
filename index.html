@@ -11,81 +11,100 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="translations.js" defer></script>
+  <script src="i18n.js" defer></script>
   <script src="config.js" defer></script>
   <script src="app.js" defer></script>
   <script src="records.js" defer></script>
 </head>
 <body>
-  <header class="nav">
+  <header class="nav site-nav">
     <div class="wrap nav-inner">
-      <a class="brand" href="#home" aria-label="PEACE home"><img src="assets/peace-logo.webp" alt="" width="48" height="48"><span>PEACE<span class="gold">.</span><small>Paid Experts At Creating Emergencies</small></span></a>
-      <nav class="record-nav" aria-label="Team and battle records"><a href="#roster">Roster</a><a href="#operations">Battle history</a></nav>
-      <a class="btn nav-cta" href="#contract">Hire PEACE <span aria-hidden="true">↗</span></a>
+      <a class="brand" href="#home" aria-label="PEACE home" data-i18n-aria="home"><img src="assets/peace-logo.webp" alt="" width="48" height="48"><span>PEACE<span class="gold">.</span><small>Paid Experts At Creating Emergencies</small></span></a>
+      <div class="language-control">
+        <span aria-hidden="true" class="language-icon">🌐</span>
+        <select id="language-select" aria-label="Language" data-i18n-aria="language">
+          <option value="en" lang="en">English</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="de" lang="de">Deutsch</option>
+          <option value="es" lang="es">Español</option>
+          <option value="pt" lang="pt">Português</option>
+          <option value="tr" lang="tr">Türkçe</option>
+          <option value="it" lang="it">Italiano</option>
+          <option value="ru" lang="ru">Русский</option>
+          <option value="id" lang="id">Bahasa Indonesia</option>
+          <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+          <option value="th" lang="th">ไทย</option>
+          <option value="ko" lang="ko">한국어</option>
+        </select>
+      </div>
+      <div class="nav-actions"><nav class="record-nav" aria-label="Team and battle records" data-i18n-aria="navigation"><a href="#roster" data-i18n="roster">Roster</a><a href="#operations" data-i18n="history">Battle history</a></nav>
+      <a class="btn nav-cta" href="#contract"><span data-i18n="hire">Hire PEACE</span> <span aria-hidden="true">↗</span></a></div>
     </div>
   </header>
   <main id="home">
     <section class="hero">
       <div class="wrap hero-grid">
         <div class="hero-text">
-          <p class="eyebrow">Independent mercenaries / Parlamentum</p>
-          <h1>PEACE WAS<br>NEVER <em>FREE.</em></h1>
-          <p class="hero-description">Your conflict. Our business. Pay with in-game gold or supply equipment.</p>
-          <a class="btn btn-large" href="#contract">Request a contract <span aria-hidden="true">↗</span></a>
+          <p class="eyebrow" data-i18n="heroKicker">Independent mercenaries / Parlamentum</p>
+          <h1><span data-i18n="heroA">PEACE WAS</span><br><span data-i18n="heroB">NEVER</span> <em data-i18n="heroC">FREE.</em></h1>
+          <p class="hero-description" data-i18n="heroDescription">Your conflict. Our business. Pay with in-game gold or supply equipment.</p>
+          <a class="btn btn-large" href="#contract"><span data-i18n="request">Request a contract</span> <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="hero-emblem"><div class="emblem-lines"></div><img src="assets/peace-logo.webp" alt="PEACE emblem: a dove in a military helmet carrying an olive branch" width="900" height="900" fetchpriority="high"></div>
+        <div class="hero-emblem"><div class="emblem-lines"></div><img src="assets/peace-logo.webp" alt="PEACE emblem" data-i18n-alt="emblem" width="900" height="900" fetchpriority="high"></div>
       </div>
     </section>
     <section id="services" class="wrap services-section">
-      <h2>Our services</h2>
+      <h2 data-i18n="services">Our services</h2>
       <div class="service-grid">
-        <button class="service" data-service="land" type="button" aria-pressed="true"><span class="service-symbol" aria-hidden="true">⚔︎</span><span class="service-text"><strong>Battle support</strong><small>Land battle reinforcements.</small></span><span class="service-arrow" aria-hidden="true">↗</span></button>
-        <button class="service" data-service="naval" type="button" aria-pressed="false"><span class="service-symbol" aria-hidden="true">⚓︎</span><span class="service-text"><strong>Naval support</strong><small>Support in naval battles.</small></span><span class="service-arrow" aria-hidden="true">↗</span></button>
-        <button class="service" data-service="security" type="button" aria-pressed="false"><span class="service-symbol" aria-hidden="true">⛨</span><span class="service-text"><strong>Security</strong><small>Defense and rebellion support.</small></span><span class="service-arrow" aria-hidden="true">↗</span></button>
+        <button class="service" data-service="land" type="button" aria-pressed="true"><span class="service-symbol" aria-hidden="true">⚔︎</span><span class="service-text"><strong data-i18n="land">Battle support</strong><small data-i18n="landDesc">Land battle reinforcements.</small></span><span class="service-arrow" aria-hidden="true">↗</span></button>
+        <button class="service" data-service="naval" type="button" aria-pressed="false"><span class="service-symbol" aria-hidden="true">⚓︎</span><span class="service-text"><strong data-i18n="naval">Naval support</strong><small data-i18n="navalDesc">Support in naval battles.</small></span><span class="service-arrow" aria-hidden="true">↗</span></button>
+        <button class="service" data-service="security" type="button" aria-pressed="false"><span class="service-symbol" aria-hidden="true">⛨</span><span class="service-text"><strong data-i18n="security">Security</strong><small data-i18n="securityDesc">Defense and rebellion support.</small></span><span class="service-arrow" aria-hidden="true">↗</span></button>
       </div>
     </section>
     <section id="contract" class="contract-section wrap">
-      <h2>Request a contract</h2>
+      <h2 data-i18n="request">Request a contract</h2>
       <div class="contract-grid">
         <form id="contract-form" class="contract-form">
-          <div class="fields two"><label>In-game name<input required name="player" maxlength="60" autocomplete="nickname" placeholder="Your player name"></label><label>Region or battle<input required name="region" maxlength="100" placeholder="Region / battle name"></label></div>
-          <div class="fields"><label>Battle link <small>(optional)</small><input name="battleUrl" type="url" maxlength="500" inputmode="url" placeholder="https://…" pattern="https?://.+"></label></div>
+          <div class="fields two"><label><span data-i18n="player">In-game name</span><input required name="player" maxlength="60" autocomplete="nickname" placeholder="Your player name" data-i18n-placeholder="playerPlaceholder"></label><label><span data-i18n="region">Region or battle</span><input required name="region" maxlength="100" placeholder="Region / battle name" data-i18n-placeholder="regionPlaceholder"></label></div>
+          <div class="fields"><label><span data-i18n="battleLink">Battle link</span><small data-i18n="optional">(optional)</small><input name="battleUrl" type="url" maxlength="500" inputmode="url" placeholder="https://…" pattern="https?://.+"></label></div>
           <div class="fields two">
-            <label>Service<select name="service" id="service"><option value="land">Battle support</option><option value="naval">Naval support</option><option value="security">Security</option></select></label>
-            <label>Side<select name="side" required><option value="" disabled selected>Select a side</option><option>Attacker</option><option>Defender</option></select></label>
+            <label><span data-i18n="service">Service</span><select name="service" id="service"><option value="land" data-i18n="land">Battle support</option><option value="naval" data-i18n="naval">Naval support</option><option value="security" data-i18n="security">Security</option></select></label>
+            <label><span data-i18n="side">Side</span><select name="side" required><option value="" disabled selected data-i18n="chooseSide">Select a side</option><option value="Attacker" data-i18n="attacker">Attacker</option><option value="Defender" data-i18n="defender">Defender</option></select></label>
           </div>
           <div class="fields damage-field">
-            <div class="range-title"><label for="damage-number">Requested damage</label><div class="number-unit"><input id="damage-number" name="damage" type="number" min="10000" max="7000000" step="10000" value="100000" required><span>DMG</span></div></div>
-            <input type="range" id="damage-range" min="10000" max="7000000" step="10000" value="100000" aria-label="Requested damage">
+            <div class="range-title"><label for="damage-number" data-i18n="damage">Requested damage</label><div class="number-unit"><input id="damage-number" name="damage" type="number" min="10000" max="7000000" step="10000" value="100000" required><span>DMG</span></div></div>
+            <input type="range" id="damage-range" min="10000" max="7000000" step="10000" value="100000" aria-label="Requested damage" data-i18n-aria="damage">
             <div class="range-labels"><span>10K</span><span>7M</span></div>
           </div>
-          <fieldset class="payment"><legend>Payment</legend><div class="payment-grid">
-            <label class="payment-choice"><input type="radio" name="payment" value="Gold" checked><span>Gold</span></label>
-            <label class="payment-choice"><input type="radio" name="payment" value="Equipment supplied"><span>Supply equipment</span></label>
-            <label class="payment-choice"><input type="radio" name="payment" value="Gold + equipment"><span>Mixed</span></label>
+          <fieldset class="payment"><legend data-i18n="payment">Payment</legend><div class="payment-grid">
+            <label class="payment-choice"><input type="radio" name="payment" value="Gold" checked><span data-i18n="gold">Gold</span></label>
+            <label class="payment-choice"><input type="radio" name="payment" value="Equipment supplied"><span data-i18n="equip">Supply equipment</span></label>
+            <label class="payment-choice"><input type="radio" name="payment" value="Gold + equipment"><span data-i18n="mixed">Mixed</span></label>
           </div></fieldset>
-          <div class="fields"><label>Notes <small>(optional)</small><textarea name="notes" rows="2" maxlength="500" placeholder="Timing, supplies, other details…"></textarea></label></div>
+          <div class="fields"><label><span data-i18n="notes">Notes</span><small data-i18n="optional">(optional)</small><textarea name="notes" rows="2" maxlength="500" placeholder="Timing, supplies, other details…" data-i18n-placeholder="notesPlaceholder"></textarea></label></div>
           <div hidden aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
-          <button type="submit" class="btn btn-large" id="send-request">Request a contract <span aria-hidden="true">↗</span></button>
+          <button type="submit" class="btn btn-large" id="send-request"><span data-i18n="request">Request a contract</span> <span aria-hidden="true">↗</span></button>
           <p id="form-error" class="status form-error" role="alert" hidden></p>
         </form>
-        <aside class="contract-side" aria-label="Price and contact">
-          <div class="quote"><span>Estimated price</span><strong id="summary-price">On request</strong><p id="summary-note">Final price and availability must be confirmed by PEACE.</p></div>
-          <div class="contact-box"><span>In-game contact</span><strong data-contact>CrazyCult</strong><a id="discord-link" class="service-link" hidden href="#" rel="noopener noreferrer" target="_blank">Discord ↗</a></div>
-          <p class="terms">All contracts are agreed in-game. Payment is not collected on this site.</p>
-          <div id="prepared-request" class="prepared" hidden><h3>Contract request</h3><p id="delivery-status" class="status" role="status" aria-live="polite"></p><textarea id="request-text" readonly rows="7" aria-label="Prepared contract message"></textarea><button type="button" id="copy-request" class="btn btn-outline">Copy message</button><p id="copy-status" class="status" role="status" aria-live="polite"></p></div>
+        <aside class="contract-side" aria-label="Price and contact" data-i18n-aria="price">
+          <div class="quote"><span data-i18n="price">Estimated price</span><strong id="summary-price">On request</strong><p id="summary-note">Final price and availability must be confirmed by PEACE.</p></div>
+          <div class="contact-box"><span data-i18n="contact">In-game contact</span><strong data-contact>CrazyCult</strong><a id="discord-link" class="service-link" hidden href="#" rel="noopener noreferrer" target="_blank">Discord ↗</a></div>
+          <p class="terms" data-i18n="terms">All contracts are agreed in-game. Payment is not collected on this site.</p>
+          <div id="prepared-request" class="prepared" hidden><h3 data-i18n="contractRequest">Contract request</h3><p id="delivery-status" class="status" role="status" aria-live="polite"></p><textarea id="request-text" readonly rows="7" aria-label="Prepared contract message" data-i18n-aria="preparedMessage"></textarea><button type="button" id="copy-request" class="btn btn-outline" data-i18n="copyMessage">Copy message</button><p id="copy-status" class="status" role="status" aria-live="polite"></p></div>
         </aside>
       </div>
     </section>
     <section id="roster" class="wrap roster-section" aria-labelledby="roster-heading">
-      <div class="record-heading"><h2 id="roster-heading">PEACE roster</h2><span id="roster-count" class="record-note"></span></div>
-      <div class="record-panel" id="roster-list" aria-live="polite"><p class="record-empty">Loading roster…</p></div>
+      <div class="record-heading"><h2 id="roster-heading">PEACE <span data-i18n="roster">roster</span></h2><span id="roster-count" class="record-note"></span></div>
+      <div class="record-panel" id="roster-list" aria-live="polite"><p class="record-empty" data-i18n="loadingRoster">Loading roster…</p></div>
     </section>
     <section id="operations" class="wrap operations-section" aria-labelledby="operations-heading">
-      <div class="record-heading"><h2 id="operations-heading">Battle history</h2><span id="battle-count" class="record-note"></span></div>
+      <div class="record-heading"><h2 id="operations-heading" data-i18n="history">Battle history</h2><span id="battle-count" class="record-note"></span></div>
       <div id="battle-totals" class="battle-totals" hidden></div>
-      <div class="record-panel" id="operation-list" aria-live="polite"><p class="record-empty">Loading battle history…</p></div>
+      <div class="record-panel" id="operation-list" aria-live="polite"><p class="record-empty" data-i18n="loadingBattles">Loading battle history…</p></div>
     </section>
   </main>
-  <footer class="footer"><div class="wrap footer-grid"><div><strong>PEACE — Paid Experts At Creating Emergencies</strong><p>We create problems. We solve problems. Both are billable.</p><small>Parlamentum fan project · In-game services only.</small></div><div class="footer-join"><button type="button" id="copy-join" class="service-link">Join PEACE ↗</button><p id="join-status" role="status" class="status" aria-live="polite">Contact <span data-contact>CrazyCult</span> in-game.</p></div></div></footer>
+  <footer class="footer"><div class="wrap footer-grid"><div><strong>PEACE — Paid Experts At Creating Emergencies</strong><p data-i18n="slogan">We create problems. We solve problems. Both are billable.</p><small data-i18n="fan">Parlamentum fan project · In-game services only.</small></div><div class="footer-join"><button type="button" id="copy-join" class="service-link"><span data-i18n="join">Join PEACE</span> ↗</button><p id="join-status" role="status" class="status" aria-live="polite">Contact <span data-contact>CrazyCult</span> in-game.</p></div></div></footer>
 </body>
 </html>

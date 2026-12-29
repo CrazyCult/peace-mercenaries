@@ -1,8 +1,10 @@
 (() => {
   "use strict";
-  const fmt = new Intl.NumberFormat("en-US");
-  const services = {land:"Battle support", naval:"Naval support", security:"Security"};
-  const number = value => Number.isSafeInteger(value) && value >= 0 ? fmt.format(value) : "—";
+  const i18n = window.PEACE_I18N, t = i18n.t;
+  const sides = {Attacker:"attacker", Defender:"defender"};
+  const results = {Victory:"victory", Defeat:"defeat", Cancelled:"cancelled", Ongoing:"ongoing"};
+  let savedData = null, loadFailed = false;
+  const number = value => Number.isSafeInteger(value) && value >= 0 ? i18n.number(value) : "—";
   const create = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -19,7 +21,7 @@
   const damage = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
   const contributions = battle => Array.isArray(battle.contributions) ? battle.contributions : [];
   const total = battle => contributions(battle).reduce((sum, entry) => sum + damage(entry.damage), 0);
-  const plural = (n, singular, pluralForm = singular + "s") => n + " " + (n === 1 ? singular : pluralForm);
+  const count = (key,n) => t(key,{n:number(n)});
   function render(data) {
     if (!Array.isArray(data.members) || !Array.isArray(data.battles)) throw new Error("Invalid records");
     const members = data.members;
@@ -27,15 +29,15 @@
     const roster = document.getElementById("roster-list");
     const log = document.getElementById("operation-list");
     const stats = document.getElementById("battle-totals");
-    document.getElementById("roster-count").textContent = plural(members.length,"operator");
-    document.getElementById("battle-count").textContent = plural(battles.length,"battle");
+    document.getElementById("roster-count").textContent = count("countOperators",members.length);
+    document.getElementById("battle-count").textContent = count("countBattles",battles.length);
     roster.replaceChildren();
-    if (!members.length) roster.append(create("p","record-empty","No operators listed yet."));
+    if (!members.length) roster.append(create("p","record-empty",t("noOperators")));
     else {
       const scroll = create("div","record-scroll");
       const table = create("table","record-table");
       const head = table.createTHead().insertRow();
-      ["Operator","Level","Strength","Career DMG","PEACE DMG","Battles"].forEach((label,i) => {
+      ["operator","level","strength","careerDamage","peaceDamage","battles"].map(key=>t(key)).forEach((label,i) => {
         const th = create("th", i ? "numeric" : "",label); th.scope="col"; head.append(th);
       });
       const tbody = table.createTBody();
@@ -47,10 +49,10 @@
         const row = tbody.insertRow();
         const cell = row.insertCell();
         cell.append(link(member.name,member.profileUrl,"record-name"));
-        if (member.role) cell.append(create("span","record-role",member.role));
+        if (member.role) cell.append(create("span","record-role",member.role==="Founder / Contract contact"?t("founder"):member.role));
         if (history.length) {
           const details = create("details","operator-history");
-          details.append(create("summary","","Damage history"));
+          details.append(create("summary","",t("damageHistory")));
           const list = create("ul");
           for (const entry of history) {
             const item = create("li");
@@ -66,20 +68,20 @@
       scroll.append(table); roster.append(scroll);
     }
     log.replaceChildren(); stats.replaceChildren(); stats.hidden = !battles.length;
-    if (!battles.length) { log.append(create("p","record-empty","No PEACE battles recorded yet.")); return; }
+    if (!battles.length) { log.append(create("p","record-empty",t("noBattles"))); return; }
     const wins = battles.filter(b => b.result === "Victory").length;
-    const items = [["Recorded damage",number(battles.reduce((sum,b)=>sum+total(b),0))],["Battles",number(battles.length)],["Victories",number(wins)]];
+    const items = [[t("recordedDamage"),number(battles.reduce((sum,b)=>sum+total(b),0))],[t("battles"),number(battles.length)],[t("victories"),number(wins)]];
     for (const [label,value] of items) { const box = create("div","battle-stat"); box.append(create("small","",label),create("strong","",value)); stats.append(box); }
     for (const battle of battles) {
       const article = create("article","battle-entry");
       const row = create("div","battle-row");
       const desc = create("div");
-      desc.append(link(battle.title,battle.url,"record-name"),create("p","battle-meta",[services[battle.service],battle.side,battle.result].filter(Boolean).join(" · ")));
+      desc.append(link(battle.title,battle.url,"record-name"),create("p","battle-meta",[battle.service?t(battle.service):"",sides[battle.side]?t(sides[battle.side]):battle.side,results[battle.result]?t(results[battle.result]):battle.result].filter(Boolean).join(" · ")));
       row.append(create("time","battle-date",battle.date || "—"),desc,create("strong","battle-damage",contributions(battle).length ? number(total(battle))+" DMG" : "— DMG"));
       article.append(row);
       if (contributions(battle).length) {
         const details = create("details");
-        details.append(create("summary","",plural(contributions(battle).length,"contributor")));
+        details.append(create("summary","",count("contributors",contributions(battle).length)));
         const people = create("div","battle-contributors");
         for (const c of contributions(battle)) {
           const name = members.find(m=>m.id===c.memberId)?.name || c.name || c.memberId;
@@ -90,7 +92,9 @@
       log.append(article);
     }
   }
-  fetch("/data/records.json",{cache:"no-cache"}).then(res => { if (!res.ok) throw new Error("Records unavailable"); return res.json(); }).then(render).catch(() => {
-    for (const id of ["roster-list","operation-list"]) document.getElementById(id).replaceChildren(create("p","record-empty","Records are temporarily unavailable."));
-  });
+  function renderError(){
+    for(const id of ["roster-list","operation-list"])document.getElementById(id).replaceChildren(create("p","record-empty",t("unavailable")));
+  }
+  document.addEventListener("peace-language-change",()=>{if(savedData)render(savedData);else if(loadFailed)renderError();});
+  fetch("/data/records.json",{cache:"no-cache"}).then(res => { if (!res.ok) throw new Error("Records unavailable"); return res.json(); }).then(data=>{render(data);savedData=data;}).catch(()=>{loadFailed=true;renderError();});
 })();
