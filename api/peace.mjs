@@ -12,10 +12,11 @@
 //   { action: 'remove', id }                            le retire du roster (ses dégâts passés restent)
 //   { action: 'hide' | 'show', id }                     masque ou réaffiche une bataille sur le site
 //   { action: 'sync', members: [...], battles: [...] }  statistiques lues dans le jeu
+//   { action: 'ranking', total, players: [...], members: [...] }  top mondial (indice de guerrier) et place des mercenaires
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const MEMBERS = 'peace:members', BATTLES = 'peace:battles', META = 'peace:meta';
-const MAX_MEMBERS = 100, MAX_BATTLES = 100, MAX_KEPT = 1000;
+const MAX_MEMBERS = 100, MAX_BATTLES = 100, MAX_KEPT = 1000, MAX_RANKED = 50;
 const bad = (m) => Object.assign(new Error(m), { status: 400 });
 const str = (v, n = 80) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 const num = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
@@ -63,13 +64,33 @@ export function cleanBattle(b) {
   };
 }
 
+/** Indice de guerrier : dégâts moyens d'une frappe à énergie pleine, armes T1, sans bonus ni critique (formules du Book). */
+export function warriorIndex(level, strength) {
+  const energy = Math.ceil(Math.min(300, 100 + 5 * (level - 1)) / 10), weapons = 1 + Math.floor(15 * (level / 120) ** 0.9);
+  return Math.round(energy * weapons * (5 + 300 * (strength / 300) ** 0.9));
+}
+
+/** L'indice est recalculé ici : le site n'affiche jamais un indice envoyé tel quel. */
+export function cleanRanking(body, now) {
+  if (!Array.isArray(body.players) || !Array.isArray(body.members) || !body.players.length || body.players.length > MAX_RANKED || body.members.length > MAX_MEMBERS) throw bad('classement invalide');
+  const fighter = (p) => {
+    const level = num(p?.level), strength = num(p?.strength);
+    if (!ID.test(String(p?.id ?? '')) || !str(p.name) || !level || strength === null) throw bad('joueur invalide');
+    return { id: p.id, name: str(p.name), country: str(p.country), level, strength, index: warriorIndex(level, strength) };
+  };
+  const players = body.players.map(fighter).sort((a, b) => b.index - a.index || b.strength - a.strength || b.level - a.level).map((p, i) => ({ ...p, rank: i + 1 }));
+  return { at: now, total: num(body.total), players, members: body.members.map((p) => ({ ...fighter(p), rank: num(p.rank) || null })) };
+}
+
 export async function readPeace(conf, all, fetchImpl) {
   const [m, b, meta] = await redis(conf, [['HGETALL', MEMBERS], ['HGETALL', BATTLES], ['HGETALL', META]], fetchImpl);
   const battles = Object.values(parseHash(b)).filter((x) => all || !x.hidden).sort((x, y) => y.date.localeCompare(x.date));
+  const roster = parseHash(m), { updatedAt = null, ranking = null } = parseHash(meta);
   return {
-    members: Object.values(parseHash(m)).sort((x, y) => (x.addedAt ?? 0) - (y.addedAt ?? 0)),
+    members: Object.values(roster).sort((x, y) => (x.addedAt ?? 0) - (y.addedAt ?? 0)),
     battles: all ? battles : battles.map(({ hidden: _h, ...x }) => x),
-    updatedAt: parseHash(meta).updatedAt ?? null,
+    updatedAt,
+    ranking: ranking && { ...ranking, members: ranking.members.filter((x) => Object.hasOwn(roster, x.id)) },
   };
 }
 
@@ -112,6 +133,9 @@ export async function applyPeace(conf, body, fetchImpl, now = Date.now()) {
       cmds.push(['HSET', META, 'updatedAt', JSON.stringify(now)]);
       break;
     }
+    case 'ranking':
+      cmds.push(['HSET', META, 'ranking', JSON.stringify(cleanRanking(body, now))]);
+      break;
     default: throw bad('action inconnue');
   }
   await redis(conf, cmds, fetchImpl);

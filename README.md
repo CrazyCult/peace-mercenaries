@@ -56,6 +56,8 @@ L'onglet « Peace » de l'extension Parlamentum Brain ajoute ou retire les merce
 - une bataille saisie à la main reste affichée, sauf si son lien est celui d'une bataille synchronisée ;
 - si le serveur ne répond pas, le site affiche seulement `data/records.json`.
 
+L'extension (Brain 0.19.0 ou plus récente) envoie aussi, dans la même mise à jour quotidienne, le **classement des guerriers** : le top 50 mondial sans les joueurs inactifs, et la place de chaque mercenaire du roster. Le serveur recalcule l'indice à partir du niveau et de la Force : dégâts moyens d'une frappe à énergie pleine, armes T1, sans bonus ni critique. L'envoi se fait seulement quand un joueur qui a le code PEACE a le jeu ouvert ; la date du dernier relevé est affichée au-dessus du classement.
+
 Réglage dans le projet Vercel, une seule fois :
 
 1. **Storage** : relier une base « Upstash for Redis » au projet (les variables `KV_REST_API_URL` et `KV_REST_API_TOKEN` sont créées automatiquement).

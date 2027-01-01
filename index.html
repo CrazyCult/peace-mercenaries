@@ -39,7 +39,7 @@
           <option value="ko" lang="ko">한국어</option>
         </select>
       </div>
-      <div class="nav-actions"><nav class="record-nav" aria-label="Team and battle records" data-i18n-aria="navigation"><a href="#roster" data-i18n="roster">Roster</a><a href="#operations" data-i18n="history">Battle history</a></nav>
+      <div class="nav-actions"><nav class="record-nav" aria-label="Team and battle records" data-i18n-aria="navigation"><a href="#roster" data-i18n="roster">Roster</a><a href="#warriors" data-i18n="ranking">Ranking</a><a href="#operations" data-i18n="history">Battle history</a></nav>
       <a class="btn nav-cta" href="#contract"><span data-i18n="hire">Hire PEACE</span> <span aria-hidden="true">↗</span></a></div>
     </div>
   </header>
@@ -124,6 +124,11 @@
     <section id="roster" class="wrap roster-section" aria-labelledby="roster-heading">
       <div class="record-heading"><h2 id="roster-heading">PEACE <span data-i18n="roster">roster</span></h2><span id="roster-count" class="record-note"></span></div>
       <div class="record-panel" id="roster-list" aria-live="polite"><p class="record-empty" data-i18n="loadingRoster">Loading roster…</p></div>
+    </section>
+    <section id="warriors" class="wrap warriors-section" aria-labelledby="warriors-heading">
+      <div class="record-heading"><h2 id="warriors-heading" data-i18n="warriorRanking">Warrior ranking</h2><span id="warriors-date" class="record-note"></span></div>
+      <div class="record-panel" id="warriors-list" aria-live="polite"><p class="record-empty" data-i18n="loadingRanking">Loading ranking…</p></div>
+      <p class="record-help" data-i18n="rankingNote">Estimated damage of one full-energy strike with T1 weapons and no boosts. Inactive players are excluded.</p>
     </section>
     <section id="operations" class="wrap operations-section" aria-labelledby="operations-heading">
       <div class="record-heading"><h2 id="operations-heading" data-i18n="history">Battle history</h2><span id="battle-count" class="record-note"></span></div>

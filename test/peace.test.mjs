@@ -72,3 +72,19 @@ test('lecture publique, écriture avec le code', async () => {
   await sync({}); assert.equal((await readPeace(conf, false, f)).members[0].xp, null);
   await sync({ xp: -1 }); assert.equal((await readPeace(conf, false, f)).members[0].xp, null);
 });
+
+test('classement : indice recalculé, tri, et seuls les mercenaires du roster', async () => {
+  const f = fakeRedis();
+  const me = { id: 'p1', name: 'CrazyCult', country: 'Breizh', level: 56, strength: 138, rank: 120, index: 999999 };
+  const players = [{ id: 'a', name: 'A', level: 56, strength: 138 }, { id: 'b', name: 'B', level: 61, strength: 147 }];
+  const send = (x) => applyPeace(conf, { action: 'ranking', total: 54702, players, members: [me], ...x }, f, 7);
+  assert.equal((await readPeace(conf, false, f)).ranking, null);
+  await applyPeace(conf, { action: 'add', member: me }, f, 1);
+  await send();
+  const { ranking: r, updatedAt } = await readPeace(conf, false, f);
+  assert.deepEqual(r.players.map((p) => [p.rank, p.id, p.index]), [[1, 'b', 43975], [2, 'a', 36994]]);
+  assert.deepEqual([r.at, r.total, r.members[0].rank, r.members[0].index, updatedAt], [7, 54702, 120, 36994, null]);
+  await applyPeace(conf, { action: 'remove', id: 'p1' }, f);
+  assert.equal((await readPeace(conf, false, f)).ranking.members.length, 0);
+  for (const x of [{ players: [] }, { players: null }, { members: null }, { players: [{ id: 'a', name: 'A', level: 5 }] }, { players: Array(51).fill(players[0]) }]) await assert.rejects(send(x), { status: 400 });
+});
