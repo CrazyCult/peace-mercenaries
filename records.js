@@ -3,8 +3,7 @@
   const i18n = window.PEACE_I18N, t = i18n.t;
   const sides = {Attacker:"attacker", Defender:"defender"};
   const results = {Victory:"victory", Defeat:"defeat", Cancelled:"cancelled", Ongoing:"ongoing"};
-  const SHORT_TOP = 10;
-  let savedData = null, loadFailed = false, fullTop = false;
+  let savedData = null, loadFailed = false;
   const number = value => Number.isSafeInteger(value) && value >= 0 ? i18n.number(value) : "—";
   const create = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -37,45 +36,11 @@
     });
     const battles = live.battles.map(b => ({...b, contributions:contributions(b).map(c => ({...c, memberId:ids.get(c.memberId) || c.memberId}))}));
     const urls = new Set(battles.map(b => b.url));
-    return {members:[...synced, ...byName.values()], battles:[...battles, ...manual.battles.filter(b => !b.url || !urls.has(b.url))], updatedAt:live.updatedAt, ranking:live.ranking ?? null};
+    return {members:[...synced, ...byName.values()], battles:[...battles, ...manual.battles.filter(b => !b.url || !urls.has(b.url))], updatedAt:live.updatedAt};
   }
   const updated = at => t("updated",{date:new Date(at).toLocaleString(i18n.lang,{dateStyle:"medium",timeStyle:"short"})});
-  // Top mondial par indice de guerrier, puis les mercenaires PEACE qui ne sont pas dans les lignes affichées.
-  function renderRanking(ranking) {
-    const box = document.getElementById("warriors-list"), ready = Array.isArray(ranking?.players) && Array.isArray(ranking?.members);
-    document.getElementById("warriors-date").textContent = ready ? updated(ranking.at) : "";
-    if (!ready) { box.replaceChildren(create("p","record-empty",t(ranking === null ? "noRanking" : "unavailable"))); return; }
-    const team = new Set(ranking.members.map(p => p.id));
-    const top = ranking.players.slice(0,fullTop ? undefined : SHORT_TOP), shown = new Set(top.map(p => p.id));
-    const others = ranking.members.filter(p => !shown.has(p.id)).sort((a,b) => b.index-a.index);
-    const scroll = create("div","record-scroll"), table = create("table","record-table warriors-table");
-    const head = table.createTHead().insertRow();
-    ["#",t("rankPlayer"),t("level"),t("strength"),t("warriorIndex")].forEach((label,i) => {
-      const th = create("th",i===1 ? "" : "numeric",label); th.scope="col"; head.append(th);
-    });
-    const tbody = table.createTBody();
-    const add = (p,i,list) => {
-      const row = tbody.insertRow();
-      row.className = [team.has(p.id) ? "peace-row" : "",list===others&&i===0 ? "rank-gap" : ""].join(" ").trim();
-      const rank = row.insertCell(); rank.className="numeric"; rank.textContent=number(p.rank);
-      const cell = row.insertCell(), name = link(p.name,"https://parlamentum.org/profile/"+encodeURIComponent(p.id),"record-name");
-      if (team.has(p.id)) name.append(create("span","peace-tag","PEACE"));
-      cell.append(name);
-      if (p.country) cell.append(create("span","record-role",p.country));
-      [p.level,p.strength,p.index].forEach((value,k) => { const c = row.insertCell(); c.className="numeric"+(k===2 ? " highlight" : ""); c.textContent=number(value); });
-    };
-    top.forEach(add); others.forEach(add);
-    scroll.append(table); box.replaceChildren(scroll);
-    if (ranking.players.length > SHORT_TOP) {
-      const more = create("button","service-link ranking-more",fullTop ? t("showLess") : t("showTop",{n:number(ranking.players.length)}));
-      more.type = "button"; more.setAttribute("aria-expanded",String(fullTop));
-      more.addEventListener("click",() => { fullTop = !fullTop; renderRanking(ranking); box.querySelector(".ranking-more").focus({preventScroll:true}); if (!fullTop) document.getElementById("warriors").scrollIntoView(); });
-      box.append(more);
-    }
-  }
   function render(data) {
     if (!Array.isArray(data.members) || !Array.isArray(data.battles)) throw new Error("Invalid records");
-    renderRanking(data.ranking);
     const members = data.members;
     const battles = [...data.battles].sort((a,b) => String(b.date).localeCompare(String(a.date)));
     const roster = document.getElementById("roster-list");
@@ -146,7 +111,7 @@
     }
   }
   function renderError(){
-    for(const id of ["roster-list","warriors-list","operation-list"])document.getElementById(id).replaceChildren(create("p","record-empty",t("unavailable")));
+    for(const id of ["roster-list","operation-list"])document.getElementById(id).replaceChildren(create("p","record-empty",t("unavailable")));
   }
   document.addEventListener("peace-language-change",()=>{if(savedData)render(savedData);else if(loadFailed)renderError();});
   const json = (url,options) => fetch(url,options).then(res => { if (!res.ok) throw new Error("Records unavailable"); return res.json(); });

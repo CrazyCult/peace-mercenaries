@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Parlamentum warrior ranking: the 50 hardest-hitting active players, and where PEACE operators stand.">
+  <meta name="theme-color" content="#171c17">
+  <title>Warrior ranking — PEACE</title>
+  <link rel="icon" href="/assets/peace-logo.webp">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="/translations.js" defer></script>
+  <script src="/i18n.js" defer></script>
+  <script src="/config.js" defer></script>
+  <script src="/ranking.js" defer></script>
+</head>
+<body>
+  <header class="nav site-nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/" aria-label="PEACE home" data-i18n-aria="home"><img src="/assets/peace-logo.webp" alt="" width="48" height="48"><span>PEACE<span class="gold">.</span><small>Paid Experts At Creating Emergencies</small></span></a>
+      <div class="language-control">
+        <button type="button" id="language-trigger" class="language-trigger" aria-label="Language: English" aria-expanded="false" aria-controls="language-menu" hidden><svg class="language-flag" viewBox="0 0 30 20" aria-hidden="true"><use id="language-flag-use" href="/assets/language-flags.svg#gb"></use></svg><span id="language-code">EN</span><span class="language-chevron" aria-hidden="true"></span></button>
+        <div id="language-menu" class="language-menu" role="group" aria-label="Language" data-i18n-aria="language" hidden></div>
+        <select id="language-select" aria-label="Language" data-i18n-aria="language">
+          <option value="en" lang="en">English</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="de" lang="de">Deutsch</option>
+          <option value="es" lang="es">Español</option>
+          <option value="pt" lang="pt">Português</option>
+          <option value="tr" lang="tr">Türkçe</option>
+          <option value="it" lang="it">Italiano</option>
+          <option value="ru" lang="ru">Русский</option>
+          <option value="id" lang="id">Bahasa Indonesia</option>
+          <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+          <option value="th" lang="th">ไทย</option>
+          <option value="ko" lang="ko">한국어</option>
+        </select>
+      </div>
+      <div class="nav-actions"><nav class="record-nav" aria-label="Team and battle records" data-i18n-aria="navigation"><a href="/#roster" data-i18n="roster">Roster</a><a href="/ranking" aria-current="page" data-i18n="ranking">Ranking</a><a href="/#operations" data-i18n="history">Battle history</a></nav>
+      <a class="btn nav-cta" href="/#contract"><span data-i18n="hire">Hire PEACE</span> <span aria-hidden="true">↗</span></a></div>
+    </div>
+  </header>
+  <main class="wrap ranking-page">
+    <div class="record-heading"><h1 data-i18n="warriorRanking">Warrior ranking</h1><span id="ranking-date" class="record-note"></span></div>
+    <p class="ranking-note" data-i18n="rankingNote">Estimated damage of one full-energy strike with T1 weapons and no boosts. Each in-game strike varies by ±10%. Inactive players are excluded.</p>
+    <div id="ranking-content" aria-live="polite"><p class="record-panel record-empty" data-i18n="loadingRanking">Loading ranking…</p></div>
+  </main>
+  <footer class="footer"><div class="wrap footer-grid"><div><strong>PEACE — Paid Experts At Creating Emergencies</strong><p data-i18n="slogan">We create problems. We solve problems. Both are billable.</p><small data-i18n="fan">Parlamentum fan project · In-game services only.</small></div></div></footer>
+</body>
+</html>
