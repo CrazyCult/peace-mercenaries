@@ -1,4 +1,4 @@
-import {mercenary,MUN_KEYS,DURATION_PRESETS,MARGIN_PRESETS,weaponCraftCost} from './calculator-engine/lib/formulas/mercenary.js';
+import {mercenary,munKeysFor,DURATION_PRESETS,MARGIN_PRESETS,weaponCraftCost} from './calculator-engine/lib/formulas/mercenary.js';
 import {energyMax,xpThreshold} from './calculator-engine/lib/formulas/progression.js';
 import {projectXp,validStartingXp} from './calculator-engine/lib/formulas/xp-projection.js';
 import {U29_2026_12_28 as rs} from './calculator-engine/lib/rules/u29-2026-12-28.js';
@@ -16,7 +16,16 @@ const gf=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2,minimumFractionD
 const num=x=>x==null||!Number.isFinite(x)?'—':nf.format(x);
 const gold=x=>x==null||!Number.isFinite(x)?'—':gf.format(x)+' G';
 const duration=m=>Math.floor(m/60)+' h '+String(Math.round(m%60)).padStart(2,'0')+' min';
-const mun=k=>(k.startsWith('w')?'Arme':k.startsWith('d')?'Drone':'Nourriture')+' T'+k.slice(1);
+const MUN_NAMES={w:'Arme',d:'Drone',s:'Navire'},MUN_FIELDS={w:'weapon',d:'drone',s:'ship'};
+const mun=k=>(MUN_NAMES[k[0]]||'Nourriture')+' T'+k.slice(1);
+const isLanding=()=>v.combat==='landing';
+const combatLabel=()=>isLanding()?'Débarquement naval — '+(v.side==='defense'?'défense':'attaque'):'Combat terrestre ou assaut naval';
+let landPrimary='w1';
+function setCombat(x){
+ const tier=v.primary.slice(1);
+ if(x==='landing'){if(!isLanding())landPrimary=v.primary;v.primary='s'+tier;}else v.primary=landPrimary;
+ v.combat=x;
+}
 const policy=p=>({none:'Sans boissons',stock:'Stock seul',buy:'Avec boissons'})[p]||p;
 const element=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 function set(k,val,redraw=false){v[k]=val;if(k==='level'&&Number.isInteger(val)&&val>0){const max=energyMax(rs,val);v.energy=Math.min(v.energy??max,max);redraw=true;}if(redraw)render();schedule();}
@@ -89,17 +98,19 @@ function presets(id,key,items){mount(id,...items.map(([n,label])=>{const b=eleme
 const tierOptions=[1,2,3,4,5].map(i=>[i,'T'+i]);
 function renderMunitions(){
  const table=element('table',undefined,'calc-table');const head=element('tr');['Équipement','Prix G','Mon stock','Client'].forEach(x=>head.append(element('th',x)));table.append(head);
- for(const k of MUN_KEYS){const row=element('tr');row.append(element('td',mun(k)));const prefix=k[0]==='w'?'weapon':'drone',slot=Number(k.slice(1))-1;for(const col of ['Prices','Stock','Client']){const key=prefix+col;const td=element('td');const inp=element('input');inp.type='number';inp.min=0;inp.step=col==='Prices'?'any':'1';inp.value=v[key][slot]??'';inp.placeholder='—';inp.setAttribute('aria-label',mun(k)+' '+{Prices:'prix',Stock:'mon stock',Client:'fourni par le client'}[col]);inp.addEventListener('input',()=>{v[key][slot]=inp.value===''?null:inp.valueAsNumber;schedule();});td.append(inp);row.append(td);}table.append(row);}mount('mun-table',table);
+ for(const k of munKeysFor(v.combat)){const row=element('tr');row.append(element('td',mun(k)));const prefix=MUN_FIELDS[k[0]],slot=Number(k.slice(1))-1;for(const col of ['Prices','Stock','Client']){const key=prefix+col;const td=element('td');const inp=element('input');inp.type='number';inp.min=0;inp.step=col==='Prices'?'any':'1';inp.value=v[key][slot]??'';inp.placeholder='—';inp.setAttribute('aria-label',mun(k)+' '+{Prices:'prix',Stock:'mon stock',Client:'fourni par le client'}[col]);inp.addEventListener('input',()=>{v[key][slot]=inp.value===''?null:inp.valueAsNumber;schedule();});td.append(inp);row.append(td);}table.append(row);}mount('mun-table',table);
 }
 function render(){
  const byDuration=v.mode==='capacity'||(v.mode==='optimize'&&['maxDamageBudget','maxDamageDuration'].includes(v.goal));
- const primary=v.primary,slot=Number(primary.slice(1))-1,w=primary.startsWith('w'),priceKey=w?'weaponPrices':'dronePrices';
+ const primary=v.primary,slot=Number(primary.slice(1))-1,w=primary.startsWith('w'),priceKey=MUN_FIELDS[primary[0]]+'Prices';
  mount('fighter',numField('level','Niveau',{min:1,step:1}),numField('strength','Force',{step:1}),numField('energy','Énergie',{max:300,step:1}));
  $('energy-max').textContent=num(v.level>0?energyMax(rs,v.level):null);
  mount('xp-field',numField('totalXp','XP cumulée actuelle',{step:1,placeholder:'Inconnue',write:x=>{v.totalXp=x;}}));
  mount('advanced-switch',checkField('advanced','Mode avancé — stocks, fournitures, coûts et optimisation',{write:x=>{v.advanced=x;if(!x&&v.mode==='optimize')v.mode='capacity';}}));
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===v.mode)));
  $('optimize-mode').hidden=!v.advanced;
+ mount('combat-fields',selectField('combat','Type de combat',[['land','Combat terrestre ou assaut naval'],['landing','Débarquement naval']],{write:setCombat}),...(isLanding()?[selectField('side','Camp',[['attack','Attaque'],['defense','Défense']])]:[]));
+ $('combat-hint').textContent=!isLanding()?'Armes ou drones. Pour tirer avec des navires, choisis « Débarquement naval ».':v.side==='defense'?'Navires uniquement, pendant 24 h. Une égalité suffit aux défenseurs pour repousser le débarquement. Dans les bonus, saisis les indices de la région attaquée.':'Navires uniquement, pendant 24 h. L’attaque doit finir strictement devant, et la moitié de son avance est gardée pour l’assaut. Dans les bonus, saisis les indices de ta région de départ.';
  mount('mode-fields',...(v.mode==='optimize'?[selectField('goal','Objectif',[['minCost','Coût minimal pour un objectif'],['maxDamageBudget','DMG maximaux pour un budget'],['maxDamageDuration','DMG maximaux pour une durée'],['maxProfit','Bénéfice maximal']])]:[]));
  const cf=[byDuration?numField('durationHours','Durée du contrat (h)',{min:.01,max:168}):numField('targetDamage','Objectif DMG',{min:1,step:1})];
  if(v.advanced&&!byDuration)cf.push(numField('maxDelayHours','Délai maximal (h)',{min:.01,max:168,placeholder:'24 h'}));
@@ -108,14 +119,14 @@ function render(){
  mount('contract-fields',...cf);
  presets('duration-presets',byDuration?'durationHours':'targetDamage',byDuration?DURATION_PRESETS.map(h=>[h,h<1?h*60+' min':h+' h']):[[500000,'500k'],[1000000,'1M'],[5000000,'5M'],[7000000,'7M']]);
  mount('simple-policy',...(v.advanced?[]:[checkField('simpleDrinks',byDuration?'Acheter des boissons pour frapper plus souvent':'Délai le plus rapide (boissons à chaque connexion)',{read:()=>v.consumables!=='none',write:x=>v.consumables=x?'buy':'none',redraw:false})]));
- const primaryField=selectField('primary','Je tire avec',MUN_KEYS.map(k=>[k,mun(k)]));
+ const primaryField=selectField('primary','Je tire avec',munKeysFor(v.combat).map(k=>[k,mun(k)]));
  mount('equipment',primaryField,...(v.advanced?[]:[numField('simplePrice','Prix unitaire (gold)',{read:()=>v[priceKey][slot],write:x=>v[priceKey][slot]=x})]));
- const craft=v.advanced||w;
+ const craft=!isLanding()&&(v.advanced||w);
  const cfields=craft?[checkField('makeWeapons','Je fabrique mes armes dans mon usine')]:[];
  if(craft&&v.makeWeapons){const tier=v.advanced?v.craftTier:slot+1;const recipe=weaponCraftCost(rs,tier,v.ironPrice??0,v.craftExtra??0);if(v.advanced)cfields.push(selectField('craftTier','Tier de mon usine',tierOptions));cfields.push(numField('ironPrice','Prix du fer brut (G)',{placeholder:'Taxes comprises'}),numField('craftExtra','Autres coûts par arme (G)'),element('p','Recette : '+recipe.iron+' fer par arme T'+tier+'.'));}
  mount('craft-fields',...cfields);
  $('advanced-equipment').hidden=!v.advanced;
- if(v.advanced){mount('mun-options',checkField('buyMunitions','Autoriser les achats de munitions'),selectField('filler','Armes en complément des drones',[[null,'Aucune'],...tierOptions]));renderMunitions();}
+ if(v.advanced){mount('mun-options',checkField('buyMunitions','Autoriser les achats de munitions'),...(isLanding()?[]:[selectField('filler','Armes en complément des drones',[[null,'Aucune'],...tierOptions])]));renderMunitions();}
  mount('price-fields',numField('margin',v.pricing==='markup'&&v.advanced?'Majoration (%)':'Marge (%)',{max:v.pricing==='markup'&&v.advanced?1000:95}),...(v.advanced?[selectField('pricing','Méthode',[['margin','Marge sur le prix'],['markup','Majoration du coût']]),numField('minFee','Bénéfice minimum (G)'),numField('feeRate','Frais proportionnels (%)',{max:95}),numField('fixedFee','Frais fixes (G)'),numField('roundStep','Arrondi du devis (G)',{min:.01,max:1000})]:[]));presets('margin-presets','margin',MARGIN_PRESETS.map(m=>[m,m?m+' %':'Équilibre']));
  mount('bonuses',numField('militaryIndex','Indice militaire',{max:10}),numField('electricity','Indice électricité',{max:10}),selectField('crown','Couronne',[[1,'Aucune'],[1.1,'×1,1'],[1.2,'×1,2'],[1.3,'×1,3']]),numField('forwardCommandLevel','Commandement avancé',{step:1}),checkField('nationalism','Nationalisme'),checkField('capitalLost','Capitale perdue'));
  $('advanced-extra').hidden=!v.advanced;
@@ -151,7 +162,7 @@ function calculate(){
  const price=r.offerEval?r.quoted:(r.feasible?r.advised:null);
  $('price-label').textContent=r.offerEval?'Offre du client':'Prix à demander';
  $('recommended').textContent=gold(price);
- $('quote-detail').textContent=(r.feasible?'':'Objectif non atteint · ')+'pour '+num(s.damage)+' DMG · '+duration(s.minutes)+' · marge '+v.margin+' %';
+ $('quote-detail').textContent=(r.feasible?'':'Objectif non atteint · ')+(isLanding()?combatLabel()+' · ':'')+'pour '+num(s.damage)+' DMG · '+duration(s.minutes)+' · marge '+v.margin+' %';
  $('cost').textContent=gold(s.costs.full);
  $('profit').textContent=gold(eval_?.profit);
  $('profit').className=eval_?.profit<0?'loss':'profit';
@@ -172,7 +183,7 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',(
 $('calc-form').addEventListener('submit',e=>e.preventDefault());
 $('reset').addEventListener('click',()=>{v=fresh();$('operator-select').value='';operatorNotice();render();calculate();$('profile-status').textContent='Paramètres réinitialisés.';});
 $('save-profile').addEventListener('click',()=>{if(!Number.isInteger(v.level)||v.level<1||!Number.isInteger(v.strength)||v.strength<0){$('profile-status').textContent='Niveau ou force invalide.';return;}try{localStorage.setItem('peace-calculator-profile',JSON.stringify({level:v.level,strength:v.strength,totalXp:validStartingXp(rs,v.level,v.totalXp)?v.totalXp:null}));$('profile-status').textContent='Profil enregistré dans ce navigateur.';}catch{$('profile-status').textContent='Impossible d’enregistrer le profil.';}});
-$('copy').addEventListener('click',async()=>{if(!latest?.main)return;const r=latest,s=r.main;const txt=['PEACE — Simulation mercenaire','DMG : '+num(s.damage),'Durée : '+duration(s.minutes),'Coût : '+gold(s.costs.full),'Prix : '+$('recommended').textContent,'Bénéfice : '+$('profit').textContent,'XP gagnée : +'+num(s.xp),...(latestXp?['Niveau après contrat : '+$('xp-level-final').textContent,'XP après contrat : '+(latestXp.exact?num(latestXp.endLow):num(latestXp.endLow)+'–'+num(latestXp.endHigh)),...(!latestXp.exact?['XP actuelle inconnue ou incompatible : projection en fourchette.']:[])]:[]),'Ressources : '+Object.entries(s.munitions).map(([k,u])=>mun(k)+' × '+num(u.units)).join(', ')+', boissons × '+num(s.drinks.own+s.drinks.bought),...(!r.feasible?['Objectif non atteint dans le délai.']:[])].join('\n');try{await navigator.clipboard.writeText(txt);$('copy-status').textContent='Résultat copié.';}catch{$('copy-status').textContent='Copie automatique indisponible.';}});
+$('copy').addEventListener('click',async()=>{if(!latest?.main)return;const r=latest,s=r.main;const txt=['PEACE — Simulation mercenaire','Combat : '+combatLabel(),'DMG : '+num(s.damage),'Durée : '+duration(s.minutes),'Coût : '+gold(s.costs.full),'Prix : '+$('recommended').textContent,'Bénéfice : '+$('profit').textContent,'XP gagnée : +'+num(s.xp),...(latestXp?['Niveau après contrat : '+$('xp-level-final').textContent,'XP après contrat : '+(latestXp.exact?num(latestXp.endLow):num(latestXp.endLow)+'–'+num(latestXp.endHigh)),...(!latestXp.exact?['XP actuelle inconnue ou incompatible : projection en fourchette.']:[])]:[]),'Ressources : '+Object.entries(s.munitions).map(([k,u])=>mun(k)+' × '+num(u.units)).join(', ')+', boissons × '+num(s.drinks.own+s.drinks.bought),...(!r.feasible?['Objectif non atteint dans le délai.']:[])].join('\n');try{await navigator.clipboard.writeText(txt);$('copy-status').textContent='Résultat copié.';}catch{$('copy-status').textContent='Copie automatique indisponible.';}});
 $('print').addEventListener('click',()=>window.print());
 $('operator-select').addEventListener('change',chooseOperator);
 render();calculate();

@@ -68,6 +68,10 @@ Toute personne qui a ce code peut modifier le roster. Tests : `node --test test/
 
 L'extension lit uniquement ce que le jeu affiche déjà. Aucun cookie ni jeton du jeu n'est envoyé au serveur ou au site.
 
+## Calculateur et navires
+
+La page `/calculator` propose deux types de combat : terrestre ou assaut naval (armes et drones), et débarquement naval (navires seulement, en attaque comme en défense). Règles du [Book](https://book.parlamentum.org/docs/en/war) : blocs entiers de 40 énergie, un navire frappe comme 4,4 armes de son tier. Tests : `node --test test/naval.test.mjs`.
+
 ## Langues du site
 
 Le sélecteur du menu propose les 12 langues de l'interface de Parlamentum. L'anglais est la langue par défaut ; le choix est mémorisé localement dans le navigateur. Les textes publics, le formulaire, les messages de statut et les statistiques sont traduits par `translations.js` et `i18n.js`. Les noms et textes libres des joueurs restent tels qu'ils sont saisis. Les demandes Discord et les messages à copier restent en anglais pour faciliter la gestion des contrats. L'éditeur interne `/editor` reste en français.

@@ -8,6 +8,8 @@ const N5 = ()=>[
     ];
 export const MERC_DEFAULTS = {
     advanced: false,
+    combat: 'land',
+    side: 'attack',
     level: 30,
     strength: 100,
     energy: 245,
@@ -35,10 +37,13 @@ export const MERC_DEFAULTS = {
     filler: 1,
     weaponPrices: N5(),
     dronePrices: N5(),
+    shipPrices: N5(),
     weaponStock: N5(),
     droneStock: N5(),
+    shipStock: N5(),
     weaponClient: N5(),
     droneClient: N5(),
+    shipClient: N5(),
     buyMunitions: true,
     makeWeapons: false,
     craftTier: 1,
@@ -67,6 +72,8 @@ export function simplifyMerc(i) {
     const slot = Number(i.primary.slice(1)) - 1;
     const only = (arr, keep)=>arr.map((x, k)=>keep && k === slot ? x : null);
     const w = i.primary.startsWith('w');
+    const d = i.primary.startsWith('d');
+    const s = i.primary.startsWith('s');
     return {
         ...i,
         mode: i.mode === 'optimize' ? 'capacity' : i.mode,
@@ -75,11 +82,14 @@ export function simplifyMerc(i) {
         budget: null,
         filler: null,
         weaponPrices: only(i.weaponPrices, w),
-        dronePrices: only(i.dronePrices, !w),
+        dronePrices: only(i.dronePrices, d),
+        shipPrices: only(i.shipPrices, s),
         weaponStock: D.weaponStock,
         droneStock: D.droneStock,
+        shipStock: D.shipStock,
         weaponClient: D.weaponClient,
         droneClient: D.droneClient,
+        shipClient: D.shipClient,
         buyMunitions: true,
         makeWeapons: w && i.makeWeapons,
         craftTier: slot + 1,

@@ -14,8 +14,15 @@ export const MUN_KEYS = [
     'd2',
     'd3',
     'd4',
-    'd5'
+    'd5',
+    's1',
+    's2',
+    's3',
+    's4',
+    's5'
 ];
+// Débarquement : navires seulement. Terre et assaut naval : armes et drones seulement.
+export const munKeysFor = (combat)=>MUN_KEYS.filter((k)=>k.startsWith('s') === (combat === 'landing'));
 export const DURATION_PRESETS = [
     0.25,
     0.5,
@@ -64,12 +71,25 @@ export function evaluatePrice(price, cost, feeRate, fixedFee) {
         status: profit < -0.005 ? 'loss' : profit <= 0.005 ? 'breakeven' : 'profit'
     };
 }
-const kindOf = (k)=>k.startsWith('w') ? 'weapons' : 'drones';
+const KINDS = {
+    w: 'weapons',
+    d: 'drones',
+    s: 'ships'
+};
+const PREFIX = {
+    w: 'weapon',
+    d: 'drone',
+    s: 'ship'
+};
+const COLUMNS = {
+    price: 'Prices',
+    stock: 'Stock',
+    client: 'Client'
+};
+const kindOf = (k)=>KINDS[k[0]];
 const tierOf = (k)=>Number(k.slice(1));
 const listOf = (i, k, col)=>{
-    const w = k.startsWith('w');
-    const arr = col === 'price' ? w ? i.weaponPrices : i.dronePrices : col === 'stock' ? w ? i.weaponStock : i.droneStock : w ? i.weaponClient : i.droneClient;
-    return arr[tierOf(k) - 1] ?? null;
+    return i[PREFIX[k[0]] + COLUMNS[col]][tierOf(k) - 1] ?? null;
 };
 function strikeOnce(ctx, key, energy, stock) {
     const id = `${key}|${energy}|${stock ?? '∞'}`;
@@ -160,7 +180,7 @@ export function simulate(ctx, o) {
     };
     const fire = (k)=>{
         const e = Math.floor(E + EPS);
-        if (e < (kindOf(k) === 'drones' ? rs.combat.heavyBlock.value : minE)) return 'energy';
+        if (e < (kindOf(k) !== 'weapons' ? rs.combat.heavyBlock.value : minE)) return 'energy';
         const a = avail(k);
         const r = strikeOnce(ctx, k, e, Number.isFinite(a) ? a : null);
         if (!r || r.blocks === 0) return 'stock';
@@ -350,6 +370,18 @@ function bestFiller(i) {
 }
 export function mercenary(rs, input) {
     const c = new Check();
+    const landing = input.combat === 'landing';
+    const keys = munKeysFor(input.combat);
+    if (landing) input = {
+        ...input,
+        makeWeapons: false
+    };
+    if (!keys.includes(input.primary)) return fail([
+        {
+            message: landing ? 'Débarquement naval : seuls les navires peuvent tirer.' : 'Les navires ne servent qu’au débarquement naval.',
+            field: 'primary'
+        }
+    ]);
     let i = input;
     let made = null;
     if (input.makeWeapons) {
@@ -450,6 +482,11 @@ export function mercenary(rs, input) {
             false
         ],
         [
+            'shipPrices',
+            'Prix navire',
+            false
+        ],
+        [
             'weaponStock',
             'Stock armes',
             true
@@ -460,6 +497,11 @@ export function mercenary(rs, input) {
             true
         ],
         [
+            'shipStock',
+            'Stock navires',
+            true
+        ],
+        [
             'weaponClient',
             'Armes fournies',
             true
@@ -467,6 +509,11 @@ export function mercenary(rs, input) {
         [
             'droneClient',
             'Drones fournis',
+            true
+        ],
+        [
+            'shipClient',
+            'Navires fournis',
             true
         ]
     ];
@@ -512,7 +559,7 @@ export function mercenary(rs, input) {
             step: i.roundStep
         });
     const target = needTarget ? i.targetDamage : null;
-    const battle = rs.war.hours.value.land;
+    const battle = rs.war.hours.value[landing ? 'landing' : 'land'];
     const delayMin = Math.round((i.maxDelayHours ?? battle) * 60);
     const durMin = Math.round(i.durationHours * 60);
     const userLoadout = {
@@ -543,7 +590,7 @@ export function mercenary(rs, input) {
     const loadouts = [];
     if (i.mode === 'optimize') {
         const f = bestFiller(i);
-        for (const k of MUN_KEYS)if (usable(i, k)) loadouts.push({
+        for (const k of keys)if (usable(i, k)) loadouts.push({
             primary: k,
             filler: k.startsWith('d') ? f : null
         });
@@ -651,7 +698,7 @@ export function mercenary(rs, input) {
     if (i.energy > max) warnings.push(`Énergie au départ ramenée à ${max}, le maximum au niveau ${i.level}.`);
     if (!loadouts.length) warnings.push('Aucune munition utilisable : saisis un prix (achat autorisé), un stock ou une fourniture du client pour l’équipement choisi.');
     if (loadouts.length && !ok_ && needTarget) warnings.push('Objectif irréalisable dans le délai avec les options autorisées : aucun devis réalisable n’est proposé.');
-    if ((needTarget ? delayMin : durMin) > battle * 60) warnings.push(`Une attaque dure ${battle} h au plus : au-delà, le contrat doit couvrir plusieurs combats.`);
+    if ((needTarget ? delayMin : durMin) > battle * 60) warnings.push(`${landing ? 'Un débarquement' : 'Une attaque'} dure ${battle} h au plus : au-delà, le contrat doit couvrir plusieurs combats.`);
     if (main?.munitionsOut) warnings.push('Munitions épuisées pendant la simulation (stock insuffisant et achat impossible ou interdit).');
     if (main?.budgetHit) warnings.push('Budget atteint : les achats se sont arrêtés.');
     if (main?.costs.unknownValue) warnings.push('Stock possédé sans prix : sa valeur de remplacement est inconnue et comptée à 0 dans le coût économique.');
@@ -700,7 +747,7 @@ export function mercenary(rs, input) {
         assumptions: [
             `Énergie maximale ${max} au niveau ${i.level} ; régénération ${ctx.base.toFixed(2).replace('.', ',')} énergie/min (parts additionnées : santé régionale, conservatisme, hôpital de campagne)${i.startUtcHour === null ? ', sans Heure dorée (heure de départ inconnue)' : ', Heure dorée ×2 comptée'}.`,
             `Connexion toutes les ${Math.max(1, Math.round(i.checkInMinutes))} min : à chaque connexion, frappe, repas si la nourriture tient sous le maximum, boisson si le délai de ${rs.energy.drinkCooldownMinutes.value} min est écoulé, nouvelle frappe ; la régénération au-delà du maximum entre deux connexions est perdue.`,
-            `Une frappe d’armes demande au moins ${rs.combat.energyBlock.value.minEnergy} énergie et dépense toute l’énergie (blocs de 10 arrondis au supérieur) ; une frappe de drones, des blocs de ${rs.combat.heavyBlock.value} entiers. Dégâts via le moteur de frappe U29 (mêmes chiffres que le calculateur de dégâts).`,
+            landing ? `Débarquement : navires uniquement, pour les deux camps. Une frappe dépense des blocs entiers de ${rs.combat.heavyBlock.value} énergie (minimum ${rs.combat.heavyBlock.value}) ; chaque navire frappe comme ${rs.combat.heavyWeaponEquivalent.value.toString().replace('.', ',')} armes de son tier. Mêmes formules en attaque et en défense.` : `Une frappe d’armes demande au moins ${rs.combat.energyBlock.value.minEnergy} énergie et dépense toute l’énergie (blocs de 10 arrondis au supérieur) ; une frappe de drones, des blocs de ${rs.combat.heavyBlock.value} entiers. Dégâts via le moteur de frappe U29 (mêmes chiffres que le calculateur de dégâts).`,
             `Nourriture : ${rs.energy.foodEnergy.value.join('/')} énergie par unité, ${i.premium ? rs.energy.foodDailyUnits.value.premium : rs.energy.foodDailyUnits.value.base} unités par jour UTC, jamais au-delà du maximum. Aucun délai entre deux repas n’est indiqué par le Book${i.startUtcHour === null ? ' ; sans heure de départ, le compteur repart toutes les 24 h' : ''}.`,
             `Boissons : ${rs.energy.drinkPrice.value.toString().replace('.', ',')} gold, une boisson = une énergie, un usage remplit le manque ; elles ne s’échangent pas par contrat : le client ne peut pas les fournir.`,
             'Coût économique : valeur de remplacement de tout ce qui est consommé (stock compris), hors fournitures du client. Décaissement : achats, déplacement et autres dépenses seulement.',
